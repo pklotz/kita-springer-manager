@@ -46,5 +46,6 @@ Phase 1 bereit zur Planung. Alle Artefakte committed.
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 260608-v68 | Einsatz-Edit next/prev Navigation + Abwesenheit-Überlappung Bugfix | 2026-06-08 | 9577b79 | [260608-v68-einsatz-edit-next-prev-navigation-abwese](./quick/260608-v68-einsatz-edit-next-prev-navigation-abwese/) |
+| 260619-c5p | ÖV-Verkehrsmittel-Filter (Bus/Tram/S-Bahn/Zug): Allow-Modi als System-Default + ephemer pro Einsatz | 2026-06-19 | 399c8ad | [260619-c5p-v-verkehrsmittel-filter-bus-tram-s-bahn-](./quick/260619-c5p-v-verkehrsmittel-filter-bus-tram-s-bahn-/) |
 
-Last activity: 2026-06-08 - Completed quick task 260608-v68: Einsatz-Navigation + Abwesenheit-Überlappung Bugfix
+Last activity: 2026-06-19 - Completed quick task 260619-c5p: ÖV-Verkehrsmittel-Filter (Bus/Tram/S-Bahn/Zug)
