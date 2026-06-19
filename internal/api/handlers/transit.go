@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"sort"
 	"strconv"
+	"strings"
 
 	"github.com/pak/kita-springer-manager/internal/store"
 	"github.com/pak/kita-springer-manager/internal/transit"
@@ -24,16 +25,47 @@ func (h *Handler) GetConnections(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// Resolve the active mode filter. The `modes` query param (comma-separated)
+	// is an ephemeral per-Einsatz override; when absent we fall back to the
+	// system default in Settings (TransitPrefs.AllowModes). Unknown tokens are
+	// dropped defensively and "empty or all-four" collapses to no filter.
+	var requestedModes []string
+	modesParamPresent := q.Get("modes") != ""
+	if modesParamPresent {
+		requestedModes = strings.Split(q.Get("modes"), ",")
+	}
+
 	// Direct from/to query (no merging).
 	if from != "" && to != "" {
-		result, err := h.transit.GetConnections(from, to, date, timeStr, limit, isArrival)
+		modes := requestedModes
+		if !modesParamPresent {
+			if settings, _ := store.GetSettings(h.db()); settings != nil {
+				modes = settings.TransitPrefs.AllowModes
+			}
+		}
+		allowed, active := transit.NormalizeModes(modes)
+
+		var coarse []string
+		fetchLimit := limit
+		if active {
+			coarse = transit.CoarseTransportations(allowed)
+			fetchLimit = limit * 3
+		}
+		result, err := h.transit.GetConnections(from, to, date, timeStr, fetchLimit, isArrival, coarse)
 		if err != nil {
 			upstreamError(w, err, "ÖV-API nicht erreichbar")
 			return
 		}
+		conns := result.Connections
+		if active {
+			conns = transit.FilterConnections(conns, allowed)
+			if len(conns) > limit {
+				conns = conns[:limit]
+			}
+		}
 		writeJSON(w, 200, map[string]any{
-			"connections":                result.Connections,
-			"walk_to_first_stop_minutes": h.walkToFirstStop(result.Connections),
+			"connections":                conns,
+			"walk_to_first_stop_minutes": h.walkToFirstStop(conns),
 		})
 		return
 	}
@@ -77,14 +109,35 @@ func (h *Handler) GetConnections(w http.ResponseWriter, r *http.Request) {
 		isArrival = true
 	}
 
-	// Per-stop fanout: fetch `limit` connections for each stop, then merge.
+	// Resolve the mode filter: ephemeral `modes` override, else the system default.
+	modes := requestedModes
+	if !modesParamPresent && settings != nil {
+		modes = settings.TransitPrefs.AllowModes
+	}
+	allowed, active := transit.NormalizeModes(modes)
+	var coarse []string
+	fetchLimit := limit
+	if active {
+		coarse = transit.CoarseTransportations(allowed)
+		// Over-fetch per stop so the precise per-leg filter still leaves enough
+		// results to fill `limit` after dedupe.
+		fetchLimit = limit * 3
+		if fetchLimit < 12 {
+			fetchLimit = 12
+		}
+	}
+
+	// Per-stop fanout: fetch connections for each stop, then merge.
 	merged := []transit.Connection{}
 	for _, stop := range stops {
-		res, err := h.transit.GetConnections(from, stop, date, timeStr, limit, isArrival)
+		res, err := h.transit.GetConnections(from, stop, date, timeStr, fetchLimit, isArrival, coarse)
 		if err != nil {
 			continue
 		}
 		merged = append(merged, res.Connections...)
+	}
+	if active {
+		merged = transit.FilterConnections(merged, allowed)
 	}
 	if len(merged) == 0 {
 		writeError(w, 502, "Keine Verbindungen gefunden")
