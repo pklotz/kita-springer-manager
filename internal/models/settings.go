@@ -11,6 +11,8 @@ type Settings struct {
 }
 
 type TransitPrefs struct {
-	ExcludeTypes []string `json:"exclude_types"` // e.g. "ir", "ic"
+	// AllowModes restricts connections to the listed transport modes
+	// ("bus","tram","s-bahn","zug"). Empty or all-four = no filter (all allowed).
+	AllowModes   []string `json:"allow_modes"`
 	WalkingSpeed string   `json:"walking_speed"` // slow, normal, fast
 }

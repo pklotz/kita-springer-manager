@@ -77,7 +77,10 @@ type StationsResponse struct {
 
 // GetConnections fetches the next connections between two stops.
 // Set isArrivalTime=true to treat timeStr as desired arrival time (e.g. must arrive by shift start).
-func (c *Client) GetConnections(from, to, date, timeStr string, limit int, isArrivalTime bool) (*ConnectionsResponse, error) {
+// transportations is an optional coarse pre-filter (opendata.ch tokens like "bus",
+// "tram", "train"); when non-empty each token is sent as a repeated `transportations`
+// param. An empty slice omits the param (unchanged behaviour).
+func (c *Client) GetConnections(from, to, date, timeStr string, limit int, isArrivalTime bool, transportations []string) (*ConnectionsResponse, error) {
 	params := url.Values{
 		"from":  {from},
 		"to":    {to},
@@ -87,6 +90,9 @@ func (c *Client) GetConnections(from, to, date, timeStr string, limit int, isArr
 	}
 	if isArrivalTime {
 		params.Set("isArrivalTime", "1")
+	}
+	for _, t := range transportations {
+		params.Add("transportations", t)
 	}
 	resp, err := c.http.Get(baseURL + "/connections?" + params.Encode())
 	if err != nil {
