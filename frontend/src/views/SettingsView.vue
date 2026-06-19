@@ -34,8 +34,9 @@
     </div>
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
-      <h3 class="font-semibold text-gray-700 mb-3">ÖV-Präferenzen</h3>
-      <p class="text-sm text-gray-500">ÖV-Präferenzen werden automatisch basierend auf deinem Profil optimiert.</p>
+      <h3 class="font-semibold text-gray-700 mb-3">ÖV-Verkehrsmittel</h3>
+      <p class="text-sm text-gray-500 mb-3">Standard für alle Einsätze. Keine Auswahl = alle Verkehrsmittel.</p>
+      <TransitModeToggle v-model="form.transit_prefs.allow_modes" />
     </div>
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-4">
@@ -139,6 +140,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { settingsApi, authApi, downloadsApi, backupApi } from '../api'
 import StopSearch from '../components/StopSearch.vue'
+import TransitModeToggle from '../components/TransitModeToggle.vue'
 
 const backup = ref({
   exporting: false,
@@ -218,7 +220,7 @@ const form = ref({
   home_stop: '',
   user_name: '',
   canton: 'BE',
-  transit_prefs: { exclude_types: [], walking_speed: 'normal' },
+  transit_prefs: { allow_modes: [], walking_speed: 'normal' },
 })
 const saved = ref(false)
 const copied = ref(false)
@@ -296,7 +298,10 @@ onMounted(async () => {
     home_stop: s.home_stop || '',
     user_name: s.user_name || '',
     canton: s.canton || 'BE',
-    transit_prefs: s.transit_prefs || { exclude_types: [], walking_speed: 'normal' },
+    transit_prefs: {
+      allow_modes: Array.isArray(s.transit_prefs?.allow_modes) ? s.transit_prefs.allow_modes : [],
+      walking_speed: s.transit_prefs?.walking_speed || 'normal',
+    },
   }
   downloadToken.value = tok
 })

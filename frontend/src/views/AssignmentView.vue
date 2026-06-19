@@ -95,6 +95,11 @@
         </button>
       </div>
 
+      <div class="mb-4">
+        <label class="block text-xs text-gray-500 mb-1">Verkehrsmittel (leer = alle)</label>
+        <TransitModeToggle v-model="selectedModes" />
+      </div>
+
       <div v-if="loading" class="text-center text-gray-400 py-8">Verbindungen werden geladen…</div>
       <div v-else-if="error" class="bg-red-50 text-red-600 rounded-lg p-4 text-sm">{{ error }}</div>
       <div v-else-if="connections.length === 0" class="text-center text-gray-400 py-8">Keine Verbindungen gefunden</div>
@@ -125,10 +130,11 @@ import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, ChevronLeft, ChevronRight, Clock, MapPin, FileText, CheckCircle2, Pencil, Footprints, MoreHorizontal } from 'lucide-vue-next'
 import dayjs from 'dayjs'
 import 'dayjs/locale/de'
-import { assignmentsApi, transitApi } from '../api'
+import { assignmentsApi, transitApi, settingsApi } from '../api'
 import ConnectionCard from '../components/ConnectionCard.vue'
 import AssignmentForm from '../components/AssignmentForm.vue'
 import KitaDetailPanel from '../components/KitaDetailPanel.vue'
+import TransitModeToggle from '../components/TransitModeToggle.vue'
 import { diffMinutes, formatHours, netWorkMinutes } from '../utils/time'
 
 dayjs.locale('de')
@@ -143,6 +149,9 @@ const loading = ref(false)
 const error = ref(null)
 const customTime = ref('')
 const isArrival = ref(true)
+// Ephemeral per-Einsatz Verkehrsmittel-Auswahl — NOT persisted; initialised from
+// the system default (Settings) on load.
+const selectedModes = ref([])
 const showEditForm = ref(false)
 const showKitaPanel = ref(false)
 
@@ -194,11 +203,17 @@ const loadConnections = async () => {
   loading.value = true
   error.value = null
   try {
-    const result = await transitApi.connections({
+    const params = {
       assignment_id: assignment.value.id,
       time: customTime.value || assignment.value.start_time,
       is_arrival: isArrival.value ? '1' : '0',
-    })
+    }
+    // Only send `modes` when the user restricted the selection; an empty
+    // selection lets the server fall back to the system default.
+    if (selectedModes.value.length > 0) {
+      params.modes = selectedModes.value.join(',')
+    }
+    const result = await transitApi.connections(params)
     connections.value = result.connections || []
     walkToFirstStop.value = result.walk_to_first_stop_minutes || 0
   } catch (e) {
@@ -211,6 +226,16 @@ const loadConnections = async () => {
 const loadAssignment = async () => {
   assignment.value = await assignmentsApi.get(route.params.id)
   customTime.value = assignment.value.start_time || ''
+  // Initialise the ephemeral mode chips from the system default so the
+  // per-Einsatz override starts where Settings left off.
+  try {
+    const settings = await settingsApi.get()
+    selectedModes.value = Array.isArray(settings.transit_prefs?.allow_modes)
+      ? [...settings.transit_prefs.allow_modes]
+      : []
+  } catch {
+    selectedModes.value = []
+  }
   // Load sibling list for prev/next navigation — filter out free/absence markers
   const all = await assignmentsApi.list()
   siblings.value = (all || []).filter(a => a.status !== 'free')
@@ -227,6 +252,12 @@ const onDeleted = () => {
   // came from (calendar or history).
   router.back()
 }
+
+// Changing the Verkehrsmittel chips re-triggers the connection search.
+// The toggle emits fresh arrays, so a shallow watch fires on every change.
+watch(selectedModes, () => {
+  if (isFuture.value) loadConnections()
+})
 
 // Re-load when navigating between siblings (same route, different :id param)
 watch(() => route.params.id, async (newId) => {
