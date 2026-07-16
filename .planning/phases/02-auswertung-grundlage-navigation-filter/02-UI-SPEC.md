@@ -1,10 +1,11 @@
 ---
 phase: 2
 slug: auswertung-grundlage-navigation-filter
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: 2026-07-16
+reviewed_at: 2026-07-16
 ---
 
 # Phase 2 — UI Design Contract
@@ -42,13 +43,16 @@ Declared values (must be multiples of 4):
 | 3xl | 64px | Page-level spacing |
 
 Exceptions (pre-existing app-wide conventions, preserved for visual consistency — not new in this phase):
-- **12px (`p-3`)** — the established card-padding unit across `HistoryView.vue`, `WorktimeView.vue`, `WorktimeChart.vue`. Used for the filter-bar card and KPI-tile card at mobile width (`p-3 sm:p-4`).
+- **12px (`p-3`)** — the established card-padding unit, shipped in `frontend/src/views/HistoryView.vue:10,50`, `frontend/src/components/WorktimeChart.vue:56`, and `frontend/src/components/UpcomingList.vue:4`. Used for the filter-bar card and KPI-tile card at mobile width (`p-3 sm:p-4`).
 - **6px (`py-1.5`)** — the established compact-control padding unit for selects (`HistoryView.vue`) and chips (`TransitModeToggle.vue`). Used for the preset chips and the Von/Bis/Träger/Kita selects.
+- **2px (`ml-0.5` / `mb-0.5` / `py-0.5` / `mt-0.5`)** — the established micro-spacing unit for tight label/unit adjacency and thin badge padding, already shipped across `frontend/src/components/WorktimeChart.vue:59` (`mb-0.5`), `frontend/src/components/CalendarGrid.vue:28,32,37,43` (`mb-0.5`, `py-0.5`), `frontend/src/components/WorktimeTable.vue:13` (`mt-0.5`), and `frontend/src/components/ConnectionCard.vue:13,16` (`py-0.5`). Used here for the KPI value's `h`-suffix left margin (`ml-0.5` in §4) — same micro-adjacency role as the existing usages, not a new invention.
 - **Touch targets follow the existing ~36px control height convention app-wide (`px-3 py-1.5`/`px-2 py-1.5`), not the ideal 44px.** This phase introduces no icon-only controls that would need the 44px exception; matching existing density is preferred over introducing an inconsistent larger control size next to identically-styled selects on the same screen.
 
 ---
 
 ## Typography
+
+The KPI numbers (Display role, below) are the primary visual focal point of this screen — the largest and boldest type on the page. Every other role is intentionally quieter, so the eye lands on the numbers first.
 
 | Role | Size | Weight | Line Height |
 |------|------|--------|-------------|
@@ -56,7 +60,13 @@ Exceptions (pre-existing app-wide conventions, preserved for visual consistency 
 | Label | 12px (`text-xs`) | Regular 400 | 1.33 (Tailwind `text-xs` default) |
 | Interactive (chips, empty-state CTA) | 14px (`text-sm`) | Medium 500 (`font-medium`) | 1.43 |
 | Heading | 20px (`text-xl`) | Semibold 600 (`font-semibold`) | 1.4 (Tailwind `text-xl` default) |
-| Display (KPI numbers only) | 14px → 24px responsive (`text-sm sm:text-2xl`) | Bold 700 (`font-bold`) | 1.43 → 1.33 |
+| Display (KPI numbers only — primary visual focal point of the screen) | 14px → 24px responsive (`text-sm sm:text-2xl`) | Bold 700 (`font-bold`) | 1.43 → 1.33 |
+
+Exceptions (pre-existing app-wide conventions, preserved for visual consistency — not new in this phase):
+- **10px (`text-[10px]`)** — the established size for dense secondary labels (weekday abbreviations, holiday tags) already shipped across `frontend/src/components/WorktimeTable.vue:8,50`, `frontend/src/components/CalendarGrid.vue:28,32`, and `frontend/src/views/HistoryView.vue:55`. Used here for the mobile KPI tile labels (`text-[10px] sm:text-xs` in §4) — the same "dense secondary label" role. At 320px this is one of the values the locked D-07 one-row four-tile fit calculation (§4) depends on; raising it to 12px would need the fit proof re-verified and would risk breaking the hard one-row constraint.
+- **9px (`text-[9px]`)** — the established size for the tightest axis/unit annotations, e.g. the Y-axis tick labels in `frontend/src/components/WorktimeChart.vue:9,44`. Used here for the KPI value's `h` unit suffix (`text-[9px] sm:text-sm` in §4) — the same "smallest unit/axis annotation" role, with the same 320px fit dependency noted above.
+
+With these two cited exceptions, this phase's full type scale is six sizes in total: the four declared scale roles (12, 14, 20, 24px) plus the two carried-forward brownfield exceptions (9, 10px) used exclusively for dense mobile KPI-tile micro-copy — not an undeclared six-size scale invented for this phase.
 
 **Brownfield note on weight count:** this table declares four weight tokens rather than the generic two, because two are already established, named precedents in this exact codebase and must be matched, not reinvented: `font-medium` (500) is the exact chip weight in `frontend/src/components/TransitModeToggle.vue` (shipped in the previous commit) and `font-bold` (700) is the exact "hero number" weight in `frontend/src/views/HistoryView.vue`'s day-of-month display. Regular (body/labels/selects) and Semibold (headings) are the two workhorse weights used everywhere else. No new weight is introduced.
 
@@ -198,7 +208,7 @@ Card wrapper matches `WorktimeChart.vue`'s card pattern, tuned for mobile densit
 
 **Grid stays `grid-cols-4` at every breakpoint — never `grid-cols-2` at mobile.** Only font size, padding, gap, and the divider appear/disappear responsively (`sm:divide-x` only shows dividers ≥ 640px; mobile has no visible tile separators — the tightest budget cannot afford a 1px rule per column edge).
 
-**320px fit proof:** card `p-3` (12px each side) leaves 296px content width. `gap-2` between 4 columns = 3 × 8px = 24px. Remaining 272px ÷ 4 = **68px per tile.** At `text-sm` (14px) `font-bold`, "412.5" (5 digits) renders at roughly 42–46px plus a tiny `text-[9px]` "h" suffix — comfortably inside 68px with no truncation. Labels use `text-[10px]` and switch to short mobile-only copy (see table below) specifically so they never need `truncate` to fit; `truncate` is present as a hard safety net, not the primary fit strategy.
+**320px fit proof:** card `p-3` (12px each side) leaves 296px content width. `gap-2` between 4 columns = 3 × 8px = 24px. Remaining 272px ÷ 4 = **68px per tile.** At `text-sm` (14px) `font-bold`, "412.5" (5 digits) renders at roughly 42–46px plus a tiny `text-[9px]` "h" suffix — comfortably inside 68px with no truncation. Labels use `text-[10px]` and switch to short mobile-only copy (see table below) specifically so they never need `truncate` to fit; `truncate` is present as a hard safety net, not the primary fit strategy. (`text-[10px]` and `text-[9px]` are cited brownfield exceptions — see Typography § above; the 320px fit depends on these exact values and would need re-verification if either changed.)
 
 **Tile order and label copy (mobile-short / desktop-full):**
 
