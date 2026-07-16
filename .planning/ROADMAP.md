@@ -38,7 +38,14 @@ Pausen-Erfassung vollständig von Start/Ende-Zeitpaar auf reine Dauer (Minuten) 
   4. Benutzerin sieht für den gewählten Zeitraum Total Stunden, Anzahl Einsätze, Ø Stunden pro Einsatz und Anzahl bespielter Kitas, korrekt berechnet aus Ist-Zeiten bzw. — wenn diese fehlen — aus Planzeiten abzüglich Pflichtpause, mit sichtbarem Anteil geschätzter Einsätze; Einsätze ohne eigenen Träger zählen beim Träger ihrer Kita, freie Tage und Zukunfts-Einsätze fließen nicht ein
   5. Liegen im gewählten Zeitraum keine berücksichtigten Einsätze vor, sieht die Benutzerin eine verständliche Leermeldung statt leerer oder falscher Zahlen
 
-**Plans**: TBD
+**Plans**: 5 plans in 4 waves
+
+Plans:
+- [ ] 02-01-PLAN.md — Rechengrundlage: `utils/provider.js` (effectiveProvider extrahiert) + `utils/hours.js` (Stunden mit Herkunfts-Flag)
+- [ ] 02-02-PLAN.md — Einstieg: Route `/reports`, Nav-Button neben "Historie", ReportsView-Shell
+- [ ] 02-03-PLAN.md — Filterleiste: Preset-Chips, Von/Bis, Träger/Kita mit Kaskade, URL-Sync, range-genaues Laden
+- [ ] 02-04-PLAN.md — Kennzahlen: vier Kacheln, Herkunfts-Zeile, zwei Leerzustände
+- [ ] 02-05-PLAN.md — Abnahme: Regressionsgate + Human-Verify (320px/D-07)
 
 **Canonical refs:**
 - `frontend/src/router/index.js` — neue Route `/reports`
@@ -87,7 +94,7 @@ Phasen laufen in numerischer Reihenfolge: 2 → 3
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 1. Pausen-Dauer-Erfassung | v1.0 | — | Complete | 2026-05-30 |
-| 2. Grundlage, Navigation & Filter | v1.1 | 0/TBD | Not started | - |
+| 2. Grundlage, Navigation & Filter | v1.1 | 0/5 | Planned | - |
 | 3. Charts, Tabelle & Export | v1.1 | 0/TBD | Not started | - |
 
 ## Requirement Coverage
