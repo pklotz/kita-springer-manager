@@ -1,66 +1,103 @@
-# Requirements: Kita Springer Manager — Pausen-Umstellung
+# Requirements: Kita Springer Manager — v1.1 Auswertung
 
-**Defined:** 2026-05-30
-**Core Value:** Pausen korrekt in die Arbeitszeitberechnung einfliessen lassen — als Dauer, nicht als Zeitraum.
+**Defined:** 2026-07-16
+**Core Value:** Die tatsächlich geleistete Arbeit der Springerin korrekt erfassen und belegbar sichtbar machen — pro Einsatz, pro Kita, pro Träger.
 
-## v1 Requirements
+> Die Requirements des abgeschlossenen Milestones v1.0 (Pausen-Umstellung, DB-01…FE-06) sind ausgeliefert und verifiziert. Sie stehen als Validated in `.planning/PROJECT.md`; ihr Wortlaut liegt in der Git-Historie.
 
-### Datenbankschicht
+## v1.1 Requirements
 
-- [ ] **DB-01**: DB-Migration v12 fügt `actual_break_minutes INTEGER NOT NULL DEFAULT 0` zur `assignments`-Tabelle hinzu
-- [ ] **DB-02**: Migration rechnet bestehende `actual_break_start/end`-Werte automatisch in Minuten um (break_end − break_start); fehlende Werte ergeben 0
+### Navigation & Einstieg
 
-### Backend
+- [ ] **NAV-01**: Benutzerin öffnet die Auswertung über einen Button neben "Historie" im Kalender-Header
+- [ ] **NAV-02**: Benutzerin ruft die Auswertung direkt unter `/reports` auf und kehrt per Back-Button dorthin zurück, wo sie herkam
 
-- [ ] **BE-01**: Go-Model `Assignment` ersetzt `ActualBreakStart/End string` durch `ActualBreakMinutes int`
-- [ ] **BE-02**: Store-Funktionen (`CreateAssignment`, `UpdateAssignment`, `scanAssignments`) verwenden das neue Feld
-- [ ] **BE-03**: Handler-Validierung: `actual_break_minutes` als Integer (0–600 min) statt zwei Zeitfelder
-- [ ] **BE-04**: PDF-Export zeigt Pause als Dauer ("30 min") statt Zeitbereich ("10:30–11:00")
+### Zeitraum & Filter
 
-### Frontend
+- [ ] **FILT-01**: Benutzerin wählt den Auswertungszeitraum als Monats-Range (Von-Monat / Bis-Monat)
+- [ ] **FILT-02**: Benutzerin wählt einen Zeitraum per Preset (Dieses Jahr, Letzte 12 Monate, Letztes Jahr)
+- [ ] **FILT-03**: Benutzerin filtert die Auswertung auf einen Träger
+- [ ] **FILT-04**: Benutzerin filtert die Auswertung auf eine Kita, wobei die Kita-Auswahl nur Kitas des gewählten Trägers anbietet
+- [ ] **FILT-05**: Zeitraum und Filter bleiben in der URL erhalten, sodass Reload und Back-Button den Stand wiederherstellen
+- [ ] **FILT-06**: Benutzerin sieht eine verständliche Meldung, wenn im gewählten Zeitraum keine Einsätze liegen
 
-- [ ] **FE-01**: `AssignmentForm.vue` ersetzt die zwei `<TimeSelect>`-Felder für Pause durch Quick-Pick Buttons (0 / 15 / 30 / 45 / 60 min)
-- [ ] **FE-02**: Quick-Pick-Default ist automatisch der `min_break_minutes`-Wert des aktuellen Anbieters
-- [ ] **FE-03**: `time.js` `netWorkMinutes()` und `breakMinutes()` arbeiten mit dem neuen Dauer-Feld (kein Start/End mehr)
-- [ ] **FE-04**: `WorktimeTable.vue` zeigt Pausenspalte als Dauer ("30 min") statt Zeitbereich
-- [ ] **FE-05**: `HistoryView.vue` und `WorktimeView.vue` verwenden neues Feld für Netto-Berechnung und Compliance-Check
-- [ ] **FE-06**: `WorktimeChart.vue` verwendet neues Feld
+### Stundenlogik
 
-## v2 Requirements
+- [ ] **CALC-01**: Stunden eines Einsatzes stammen aus den erfassten Ist-Zeiten abzüglich der erfassten Pause
+- [ ] **CALC-02**: Fehlt die Stundenbuchung, werden die geplanten Zeiten abzüglich der Pflichtpause (gesetzliches bzw. Träger-Minimum) verwendet
+- [ ] **CALC-03**: Benutzerin sieht pro Zeitraum, wie viele Einsätze erfasst und wie viele aus Planzeiten geschätzt sind
+- [ ] **CALC-04**: Einsätze ohne eigenen Träger werden dem Träger ihrer Kita zugeordnet und fallen nicht aus der Aggregation
+- [ ] **CALC-05**: Freie Tage und Einsätze in der Zukunft fließen nicht in die Auswertung ein
 
-*(Keine — Scope ist abgeschlossen)*
+### Visualisierung
+
+- [ ] **CHART-01**: Benutzerin sieht die Stunden pro Kita als absteigend sortiertes Balkenchart in der Farbe des jeweiligen Trägers
+- [ ] **CHART-02**: Benutzerin sieht die Anzahl Einsätze pro Kita
+- [ ] **CHART-03**: Benutzerin sieht die Stunden pro Träger mit Anteil am Gesamtvolumen
+- [ ] **CHART-04**: Benutzerin sieht den Verlauf der Stunden pro Monat, gestapelt nach Träger
+- [ ] **CHART-05**: Benutzerin sieht beim Zeigen auf ein Chart-Element dessen Detailwerte
+
+### Tabelle & Kennzahlen
+
+- [ ] **TAB-01**: Benutzerin sieht für den gewählten Zeitraum die Kennzahlen Total Stunden, Anzahl Einsätze, Ø Stunden pro Einsatz und Anzahl bespielter Kitas
+- [ ] **TAB-02**: Benutzerin sieht eine Tabellenzeile je Träger mit Einsätzen, Stunden und Anteil
+- [ ] **TAB-03**: Benutzerin klappt eine Trägerzeile auf und sieht dessen Kitas mit Einsätzen, Stunden und Ø Stunden pro Einsatz
+- [ ] **TAB-04**: Benutzerin sieht je Kita und Träger die geplanten gegen die geleisteten Stunden und erkennt die Abweichung
+- [ ] **TAB-05**: Benutzerin liest Tabelle und Charts auf dem Handy ohne horizontales Scrollen
+
+### Export
+
+- [ ] **EXP-01**: Benutzerin lädt die aggregierte Auswertung des gewählten Zeitraums als CSV herunter
+
+## Future Requirements
+
+Erfasst, aber nicht in v1.1.
+
+### Auswertung
+
+- **RPT-F01**: Dritte Aggregationsstufe Träger → Kita → Gruppe (`group_name`)
+- **RPT-F02**: Druckansicht der Auswertung (`@media print`)
+- **RPT-F03**: PDF-Export der Auswertung
 
 ## Out of Scope
 
 | Feature | Reason |
 |---------|--------|
-| Exakte Pausenuhrzeit (Start/Ende) aufzeichnen | Nur Dauer ist gesetzlich und abrechnungstechnisch relevant |
-| Mehrere Pausen pro Einsatz | Eine Pause reicht; kein identifiziertes Bedürfnis |
-| Automatische Pausen-Vorschläge | Bestehende Compliance-Anzeige im UI ist ausreichend |
-| Freies Zahlenfeld für Pausendauer | Quick-Picks (0/15/30/45/60) decken alle relevanten Werte ab |
+| Gruppen-Ebene (`group_name`) als dritte Stufe | `group_name` ist am Einsatz oft leer — der Nutzen hängt an der Datenqualität; Träger → Kita beantwortet die gestellte Frage |
+| PDF-Export der Auswertung | Bricht die Entscheidung "kein Backend-Eingriff" — Charts müssten in fpdf nachgebaut werden; der bestehende PDF-Arbeitszeitnachweis deckt den amtlichen Nachweis bereits ab |
+| Druckansicht (`@media print`) | Nicht gefordert; jederzeit nachrüstbar, ohne etwas aus v1.1 umzubauen |
+| Neuer Backend-Endpoint für Aggregation | `GET /api/assignments?from=&to=` liefert alles inkl. `kita`/`provider`; bei ~250 Einsätzen/Jahr ist Frontend-Aggregation ausreichend und spart Handler, Store und Tests |
+| Chart-Bibliothek als Dependency | Charts werden wie `WorktimeChart.vue` als CSS/SVG gebaut — konsistent mit dem Bestand, kein Bundle-Zuwachs |
+| Kosten- und Lohnauswertung | Es liegen keine Tarif- oder Lohndaten im System |
+| Umbau von `WorktimeChart.vue` / `WorktimeTable.vue` | Beide sind auf Monatstage bzw. Einzeleinsätze verdrahtet; sie zu verallgemeinern wäre riskanter, als neue aggregierte Komponenten daneben zu stellen |
 
 ## Traceability
 
+Wird bei der Roadmap-Erstellung gefüllt.
+
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DB-01 | Phase 1 | Pending |
-| DB-02 | Phase 1 | Pending |
-| BE-01 | Phase 1 | Pending |
-| BE-02 | Phase 1 | Pending |
-| BE-03 | Phase 1 | Pending |
-| BE-04 | Phase 1 | Pending |
-| FE-01 | Phase 1 | Pending |
-| FE-02 | Phase 1 | Pending |
-| FE-03 | Phase 1 | Pending |
-| FE-04 | Phase 1 | Pending |
-| FE-05 | Phase 1 | Pending |
-| FE-06 | Phase 1 | Pending |
-
-**Coverage:**
-- v1 requirements: 12 total
-- Mapped to phases: 12
-- Unmapped: 0 ✓
-
----
-*Requirements defined: 2026-05-30*
-*Last updated: 2026-05-30 after initial definition*
+| NAV-01 | — | Pending |
+| NAV-02 | — | Pending |
+| FILT-01 | — | Pending |
+| FILT-02 | — | Pending |
+| FILT-03 | — | Pending |
+| FILT-04 | — | Pending |
+| FILT-05 | — | Pending |
+| FILT-06 | — | Pending |
+| CALC-01 | — | Pending |
+| CALC-02 | — | Pending |
+| CALC-03 | — | Pending |
+| CALC-04 | — | Pending |
+| CALC-05 | — | Pending |
+| CHART-01 | — | Pending |
+| CHART-02 | — | Pending |
+| CHART-03 | — | Pending |
+| CHART-04 | — | Pending |
+| CHART-05 | — | Pending |
+| TAB-01 | — | Pending |
+| TAB-02 | — | Pending |
+| TAB-03 | — | Pending |
+| TAB-04 | — | Pending |
+| TAB-05 | — | Pending |
+| EXP-01 | — | Pending |
