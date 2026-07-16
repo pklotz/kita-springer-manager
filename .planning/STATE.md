@@ -1,16 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.0
-milestone_name: milestone
-status: milestone_complete
-last_updated: 2026-06-08T20:40:00.000Z
+milestone: v1.1
+milestone_name: Auswertung
+status: planning
+last_updated: "2026-07-16T17:03:12.462Z"
+last_activity: 2026-07-16
 progress:
-  total_phases: 1
+  total_phases: 0
   completed_phases: 0
-  total_plans: 1
-  completed_plans: 1
+  total_plans: 0
+  completed_plans: 0
   percent: 0
-stopped_at: Milestone complete (Phase 01 was final phase)
 ---
 
 # Project State
@@ -49,3 +49,10 @@ Phase 1 bereit zur Planung. Alle Artefakte committed.
 | 260619-c5p | ÖV-Verkehrsmittel-Filter (Bus/Tram/S-Bahn/Zug): Allow-Modi als System-Default + ephemer pro Einsatz | 2026-06-19 | 399c8ad | [260619-c5p-v-verkehrsmittel-filter-bus-tram-s-bahn-](./quick/260619-c5p-v-verkehrsmittel-filter-bus-tram-s-bahn-/) |
 
 Last activity: 2026-06-19 - Completed quick task 260619-c5p: ÖV-Verkehrsmittel-Filter (Bus/Tram/S-Bahn/Zug)
+
+## Current Position
+
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-07-16 — Milestone v1.1 started
