@@ -66,7 +66,62 @@
       </div>
     </div>
 
-    <!-- Kennzahlen-Kopfzeile und Leerzustand folgen in Plan 04 -->
+    <!-- Kennzahlen-Kopfzeile (D-05, TAB-01) — grid-cols-4 bleibt in jedem
+         Zustand vierspaltig (D-07), nur Schriftgrösse/Padding/Gap/Trenner
+         sind responsiv. refetching dimmt nur diese Card, nie die Filterleiste. -->
+    <div v-else-if="considered.length > 0"
+      class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4 mb-3"
+      :class="refetching ? 'opacity-50 pointer-events-none transition-opacity duration-150' : ''">
+      <div class="grid grid-cols-4 gap-2 sm:divide-x sm:divide-gray-100">
+        <div class="flex flex-col items-center sm:items-start text-center sm:text-left px-1 sm:px-3 min-w-0">
+          <div class="text-[10px] sm:text-xs text-gray-500 truncate w-full">
+            <span class="sm:hidden">Stunden</span><span class="hidden sm:inline">Total Stunden</span>
+          </div>
+          <div class="text-sm sm:text-2xl font-bold text-gray-800 tabular-nums truncate w-full">
+            {{ formatHours(totalMin) || 0 }}<span class="text-[9px] sm:text-sm font-normal text-gray-400 ml-0.5">h</span>
+          </div>
+        </div>
+        <div class="flex flex-col items-center sm:items-start text-center sm:text-left px-1 sm:px-3 min-w-0">
+          <div class="text-[10px] sm:text-xs text-gray-500 truncate w-full">
+            <span class="sm:hidden">Einsätze</span><span class="hidden sm:inline">Anzahl Einsätze</span>
+          </div>
+          <div class="text-sm sm:text-2xl font-bold text-gray-800 tabular-nums truncate w-full">
+            {{ totalCount }}
+          </div>
+        </div>
+        <div class="flex flex-col items-center sm:items-start text-center sm:text-left px-1 sm:px-3 min-w-0">
+          <div class="text-[10px] sm:text-xs text-gray-500 truncate w-full">
+            <span class="sm:hidden">Ø/Einsatz</span><span class="hidden sm:inline">Ø Stunden/Einsatz</span>
+          </div>
+          <div class="text-sm sm:text-2xl font-bold text-gray-800 tabular-nums truncate w-full">
+            {{ formatHours(avgMin) || 0 }}<span class="text-[9px] sm:text-sm font-normal text-gray-400 ml-0.5">h</span>
+          </div>
+        </div>
+        <div class="flex flex-col items-center sm:items-start text-center sm:text-left px-1 sm:px-3 min-w-0">
+          <template v-if="kitaFilter">
+            <div class="text-[10px] sm:text-xs text-gray-500 truncate w-full">
+              <span class="sm:hidden">Anteil</span><span class="hidden sm:inline">Anteil am Volumen</span>
+            </div>
+            <div class="text-sm sm:text-2xl font-bold text-gray-800 tabular-nums truncate w-full">
+              {{ sharePercent }}
+            </div>
+          </template>
+          <template v-else>
+            <div class="text-[10px] sm:text-xs text-gray-500 truncate w-full">
+              <span class="sm:hidden">Kitas</span><span class="hidden sm:inline">Bespielte Kitas</span>
+            </div>
+            <div class="text-sm sm:text-2xl font-bold text-gray-800 tabular-nums truncate w-full">
+              {{ kitaCount }}
+            </div>
+          </template>
+        </div>
+      </div>
+      <p v-if="estimatedCount > 0" class="text-xs text-gray-500 border-t border-gray-100 mt-2 pt-2">
+        {{ bookedCount }} von {{ totalCount }} {{ totalCount === 1 ? 'Einsatz' : 'Einsätzen' }} gebucht · {{ estimatedCount }} aus Planzeiten geschätzt
+      </p>
+    </div>
+
+    <!-- Leerzustand folgt in Task 3 -->
   </div>
 </template>
 
