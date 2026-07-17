@@ -116,3 +116,12 @@ None - no external service configuration required.
 ---
 *Phase: 02-auswertung-grundlage-navigation-filter*
 *Completed: 2026-07-17*
+
+## Self-Check: PASSED
+
+- FOUND: frontend/src/utils/provider.js
+- FOUND: frontend/src/utils/hours.js
+- FOUND: .planning/phases/02-auswertung-grundlage-navigation-filter/02-01-SUMMARY.md
+- FOUND: 4c074c5 (feat(02-01): effectiveProvider nach utils/provider.js extrahieren)
+- FOUND: 261b35f (feat(02-01): utils/hours.js — Stunden pro Einsatz mit Herkunfts-Flag)
+- FOUND: c352611 (docs(02-01): complete Auswertung-Grundlage plan)
