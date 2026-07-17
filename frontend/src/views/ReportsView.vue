@@ -40,7 +40,19 @@
         </div>
       </div>
 
-      <!-- Row 3: Träger / Kita selects folgt in Task 3 -->
+      <!-- Row 3: Träger / Kita selects -->
+      <div class="flex gap-2 flex-wrap">
+        <select v-model="providerFilter" @change="onProviderFilterChange"
+          class="flex-1 min-w-[10ch] rounded-lg border border-gray-200 px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <option value="">Alle Träger</option>
+          <option v-for="p in providersInRange" :key="p.id" :value="p.id">{{ p.name }}</option>
+        </select>
+        <select v-model="kitaFilter"
+          class="flex-1 min-w-[10ch] rounded-lg border border-gray-200 px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <option value="">Alle Kitas</option>
+          <option v-for="k in kitasInRange" :key="k.id" :value="k.id">{{ k.name }}</option>
+        </select>
+      </div>
     </div>
 
     <!-- Initialer Ladezustand (UI-SPEC §5.1) — dieselbe grid-cols-4-Form wie
@@ -65,6 +77,7 @@ import { ArrowLeft } from 'lucide-vue-next'
 import dayjs from 'dayjs'
 import 'dayjs/locale/de'
 import { assignmentsApi, providersApi, kitasApi } from '../api'
+import { effectiveProvider } from '../utils/provider'
 
 dayjs.locale('de')
 
@@ -82,6 +95,10 @@ const kitas = ref([])
 // Range-/Filter-Wechsel — die Filterleiste selbst ist nie gedimmt.
 const initialLoading = ref(true)
 const refetching = ref(false)
+
+// Persist Träger-/Kita-Filter in der URL wie in HistoryView.vue.
+const providerFilter = ref(route.query.provider || '')
+const kitaFilter = ref(route.query.kita || '')
 
 const PRESET_KEYS = ['thisYear', 'last12', 'lastYear']
 const MONTH_RE = /^\d{4}-\d{2}$/
@@ -189,13 +206,63 @@ const rangeLabel = computed(() => {
   return dayjs(fromMonth.value + '-01').format('MMM YYYY') + ' – ' + dayjs(toMonth.value + '-01').format('MMM YYYY')
 })
 
-watch([fromMonth, toMonth, activePreset], ([from, to, preset]) => {
+// Assignments mit effektivem Träger anreichern (CALC-04-Fallback über die
+// Kita), dann filtern/gruppieren — nicht den provider_id-only-Bug aus
+// HistoryView.vue kopieren, der manuelle Einsätze aus dem Träger-Filter
+// fallen lässt.
+const enriched = computed(() =>
+  assignments.value.map(a => ({
+    ...a,
+    provider: effectiveProvider(a, kitas.value, providers.value) || a.provider || null,
+  })),
+)
+
+// Träger-Select: nur Träger mit Einsätzen im geladenen Zeitraum (Muster
+// providersInMonth aus WorktimeView.vue).
+const providersInRange = computed(() => {
+  const ids = new Set(enriched.value.map(a => a.provider?.id).filter(Boolean))
+  return providers.value.filter(p => ids.has(p.id))
+})
+
+// Kita-Select (D-09, FILT-04): nur Kitas mit mindestens einem Einsatz im
+// Zeitraum, bei gesetztem providerFilter zusätzlich auf dessen Träger
+// beschränkt. Ändert sich mit Range und Träger-Filter.
+const kitasInRange = computed(() => {
+  const seen = new Map()
+  for (const a of enriched.value) {
+    if (!a.kita?.name || !a.kita_id) continue
+    if (providerFilter.value && a.provider?.id !== providerFilter.value) continue
+    if (!seen.has(a.kita_id)) {
+      seen.set(a.kita_id, { id: a.kita_id, name: a.kita.name })
+    }
+  }
+  return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name))
+})
+
+// D-08-Kaskade, beide Richtungen entkoppelt damit sie sich nicht gegenseitig
+// auslösen: der Kita-Reset läuft nur im Change-Handler des Träger-Selects
+// (echte Benutzeraktion), das Träger-Nachziehen läuft in einem watch auf
+// kitaFilter, der bei leerem Wert (auch beim programmatischen Reset) sofort
+// zurückkehrt.
+const onProviderFilterChange = () => {
+  kitaFilter.value = ''
+}
+
+watch(kitaFilter, (kitaId) => {
+  if (!kitaId) return
+  const kita = kitas.value.find(k => k.id === kitaId)
+  if (kita?.provider_id) providerFilter.value = kita.provider_id
+})
+
+watch([fromMonth, toMonth, activePreset, providerFilter, kitaFilter], ([from, to, preset, provider, kita]) => {
   router.replace({
     query: {
       ...route.query,
       from,
       to,
       preset: preset || undefined,
+      provider: provider || undefined,
+      kita: kita || undefined,
     },
   })
 }, { immediate: true })
