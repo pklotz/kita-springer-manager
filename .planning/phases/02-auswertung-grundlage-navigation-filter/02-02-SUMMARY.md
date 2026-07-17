@@ -90,3 +90,13 @@ Die Shell (`ReportsView.vue`), die Route (`/reports`) und der Einstiegspunkt (Na
 ---
 *Phase: 02-auswertung-grundlage-navigation-filter*
 *Completed: 2026-07-17*
+
+## Self-Check: PASSED
+
+- FOUND: frontend/src/views/ReportsView.vue
+- FOUND: .planning/phases/02-auswertung-grundlage-navigation-filter/02-02-SUMMARY.md
+- FOUND: `/reports` route entry in frontend/src/router/index.js
+- FOUND: `BarChart3` in frontend/src/views/CalendarView.vue
+- FOUND: commit af5a031 (Task 1)
+- FOUND: commit e7bc3cb (Task 2)
+- FOUND: commit f885385 (SUMMARY.md)
