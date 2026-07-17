@@ -121,7 +121,28 @@
       </p>
     </div>
 
-    <!-- Leerzustand folgt in Task 3 -->
+    <!-- Leerzustand (FILT-06, D-10): Präzedenzregel — ist providerFilter ODER
+         kitaFilter gesetzt, gilt IMMER Variante B, auch wenn der ungefilterte
+         Zeitraum ebenfalls leer wäre. Die Filterleiste bleibt immer sichtbar. -->
+    <div v-else class="text-center py-12 sm:py-16"
+      :class="refetching ? 'opacity-50 pointer-events-none transition-opacity duration-150' : ''">
+      <template v-if="providerFilter || kitaFilter">
+        <p class="text-sm font-semibold text-gray-600 mb-1">Keine Treffer für diese Filter</p>
+        <p class="text-sm text-gray-400 mb-4">Für {{ filterLabel }} liegen im gewählten Zeitraum keine Einsätze vor.</p>
+        <button type="button" @click="resetFilters"
+          class="text-sm font-medium text-brand-500 hover:text-brand-600 underline underline-offset-2">
+          Filter zurücksetzen
+        </button>
+      </template>
+      <template v-else>
+        <p class="text-sm font-semibold text-gray-600 mb-1">Keine Einsätze in diesem Zeitraum</p>
+        <p class="text-sm text-gray-400 mb-4">Für {{ rangeLabel }} sind keine Einsätze erfasst.</p>
+        <button type="button" @click="applyPreset('last12')"
+          class="text-sm font-medium text-brand-500 hover:text-brand-600 underline underline-offset-2">
+          Letzte 12 Monate anzeigen
+        </button>
+      </template>
+    </div>
   </div>
 </template>
 
@@ -356,6 +377,26 @@ watch(kitaFilter, (kitaId) => {
   const kita = kitas.value.find(k => k.id === kitaId)
   if (kita?.provider_id) providerFilter.value = kita.provider_id
 })
+
+// Leerzustand Variante B (FILT-06, D-10): benennt die aktiven Filter mit
+// ihren Klartext-Namen für die Body-Copy "Für {filterLabel} liegen …".
+const filterLabel = computed(() => {
+  const providerName = providerFilter.value
+    ? providers.value.find(p => p.id === providerFilter.value)?.name || ''
+    : ''
+  const kitaName = kitaFilter.value
+    ? kitas.value.find(k => k.id === kitaFilter.value)?.name || ''
+    : ''
+  if (providerName && kitaName) return `${providerName} · ${kitaName}`
+  return providerName || kitaName
+})
+
+// Leerzustand-CTA Variante B: setzt ausschliesslich die Träger-/Kita-Filter
+// zurück — Zeitraum und Chip-Zustand bleiben unangetastet (UI-SPEC §6).
+const resetFilters = () => {
+  providerFilter.value = ''
+  kitaFilter.value = ''
+}
 
 watch([fromMonth, toMonth, activePreset, providerFilter, kitaFilter], ([from, to, preset, provider, kita]) => {
   router.replace({
