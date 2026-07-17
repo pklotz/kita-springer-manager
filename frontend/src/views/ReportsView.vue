@@ -7,11 +7,173 @@
       <h2 class="text-xl font-semibold">Auswertung</h2>
     </div>
 
-    <!-- Filterleiste folgt in Plan 03 -->
+    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-3 mb-3 space-y-3">
+      <!-- Row 1: preset chips -->
+      <div class="flex flex-wrap gap-2">
+        <button v-for="p in presets" :key="p.key" type="button" @click="applyPreset(p.key)"
+          :class="[
+            'px-3 py-1.5 rounded-full text-sm font-medium border transition-colors',
+            activePreset === p.key
+              ? 'bg-brand-500 text-white border-brand-500'
+              : 'bg-gray-100 text-gray-600 border-gray-200 hover:bg-gray-200',
+          ]"
+          :aria-pressed="activePreset === p.key">
+          {{ p.label }}
+        </button>
+      </div>
+
+      <!-- Row 2: Von / Bis month selects -->
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div class="flex items-center gap-1.5">
+          <label class="text-sm text-gray-500">Von</label>
+          <select v-model="fromMonth" @change="onFromMonthChange"
+            class="min-w-[8.5rem] rounded-lg border border-gray-200 px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option v-for="m in monthOptions" :key="m.key" :value="m.key">{{ m.label }}</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <label class="text-sm text-gray-500">Bis</label>
+          <select v-model="toMonth" @change="onToMonthChange"
+            class="min-w-[8.5rem] rounded-lg border border-gray-200 px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option v-for="m in monthOptions" :key="m.key" :value="m.key">{{ m.label }}</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Row 3: Träger / Kita selects folgt in Task 3 -->
+    </div>
+
     <!-- Kennzahlen-Kopfzeile und Leerzustand folgen in Plan 04 -->
   </div>
 </template>
 
 <script setup>
+import { ref, computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft } from 'lucide-vue-next'
+import dayjs from 'dayjs'
+import 'dayjs/locale/de'
+
+dayjs.locale('de')
+
+const route = useRoute()
+const router = useRouter()
+
+// Befüllt erst in Task 2 (Range-scoped Daten-Laden) — hier bereits deklariert,
+// damit monthOptions (unten) ohne ReferenceError auswerten kann.
+const assignments = ref([])
+
+const PRESET_KEYS = ['thisYear', 'last12', 'lastYear']
+const MONTH_RE = /^\d{4}-\d{2}$/
+const isValidMonthKey = (v) => typeof v === 'string' && MONTH_RE.test(v) && dayjs(v + '-01').isValid()
+
+const presets = [
+  { key: 'thisYear', label: 'Dieses Jahr' },
+  { key: 'last12', label: 'Letzte 12 Monate' },
+  { key: 'lastYear', label: 'Letztes Jahr' },
+]
+
+const presetRange = (key) => {
+  if (key === 'thisYear') {
+    return { from: dayjs().startOf('year').format('YYYY-MM'), to: dayjs().format('YYYY-MM') }
+  }
+  if (key === 'last12') {
+    // 11 = inklusive aktueller Monat ergibt 12 Monate.
+    return { from: dayjs().subtract(11, 'month').format('YYYY-MM'), to: dayjs().format('YYYY-MM') }
+  }
+  if (key === 'lastYear') {
+    return {
+      from: dayjs().subtract(1, 'year').startOf('year').format('YYYY-MM'),
+      to: dayjs().subtract(1, 'year').endOf('year').format('YYYY-MM'),
+    }
+  }
+  return null
+}
+
+// Init aus der URL (FILT-05), mit Whitelist-/Format-Validierung (T-02-05) —
+// ungültige oder fremde Werte fallen auf den D-02-Default ("Dieses Jahr") zurück.
+const activePresetFromQuery = PRESET_KEYS.includes(route.query.preset) ? route.query.preset : null
+const fromValid = isValidMonthKey(route.query.from)
+const toValid = isValidMonthKey(route.query.to)
+
+let initFrom, initTo, initPreset
+if (fromValid && toValid) {
+  initFrom = route.query.from
+  initTo = route.query.to
+  initPreset = activePresetFromQuery
+} else {
+  initPreset = activePresetFromQuery || 'thisYear'
+  const r = presetRange(initPreset)
+  initFrom = r.from
+  initTo = r.to
+}
+
+const fromMonth = ref(initFrom)
+const toMonth = ref(initTo)
+const activePreset = ref(initPreset)
+
+// Wird auch vom Empty-State-CTA (Plan 04, Variante A: "Letzte 12 Monate
+// anzeigen") aufgerufen — Signatur (ein Preset-Key) ist deshalb bindend.
+const applyPreset = (key) => {
+  activePreset.value = key
+  const r = presetRange(key)
+  fromMonth.value = r.from
+  toMonth.value = r.to
+}
+
+// Zwei dedizierte Change-Handler statt eines generischen watch, damit bei
+// einer ungültigen Range (Bis vor Von) immer der zuletzt bediente Select
+// stehen bleibt (D-04). Feuern nur bei echter Benutzerinteraktion mit dem
+// <select> (nativer change-Event) — programmatisches Setzen via applyPreset
+// löst hier nichts aus.
+const onFromMonthChange = () => {
+  activePreset.value = null
+  if (toMonth.value < fromMonth.value) toMonth.value = fromMonth.value
+}
+const onToMonthChange = () => {
+  activePreset.value = null
+  if (toMonth.value < fromMonth.value) fromMonth.value = toMonth.value
+}
+
+// D-04 (Claude's Discretion): Untergrenze = kleinster Wert aus Januar
+// (aktuelles Jahr − 2), dem aktuell gesetzten fromMonth und dem frühesten
+// geladenen Monat (letzterer trägt erst nach Task 2 etwas bei).
+const monthOptions = computed(() => {
+  const currentMonthKey = dayjs().format('YYYY-MM')
+  const yearMinus2Jan = dayjs().subtract(2, 'year').startOf('year').format('YYYY-MM')
+  let earliestLoaded = null
+  for (const a of assignments.value) {
+    const key = a.date.slice(0, 7)
+    if (earliestLoaded === null || key < earliestLoaded) earliestLoaded = key
+  }
+  const candidates = [yearMinus2Jan, fromMonth.value, earliestLoaded].filter(Boolean)
+  const lowerBound = candidates.reduce((min, v) => (v < min ? v : min), candidates[0])
+
+  const options = []
+  let cursor = currentMonthKey
+  while (cursor >= lowerBound) {
+    options.push({ key: cursor, label: dayjs(cursor + '-01').format('MMMM YYYY') })
+    cursor = dayjs(cursor + '-01').subtract(1, 'month').format('YYYY-MM')
+  }
+  return options
+})
+
+// Menschenlesbare Range für den Leerzustand Variante A (Plan 04).
+const rangeLabel = computed(() => {
+  if (activePreset.value === 'thisYear') return dayjs().format('YYYY')
+  if (activePreset.value === 'lastYear') return dayjs().subtract(1, 'year').format('YYYY')
+  if (fromMonth.value === toMonth.value) return dayjs(fromMonth.value + '-01').format('MMM YYYY')
+  return dayjs(fromMonth.value + '-01').format('MMM YYYY') + ' – ' + dayjs(toMonth.value + '-01').format('MMM YYYY')
+})
+
+watch([fromMonth, toMonth, activePreset], ([from, to, preset]) => {
+  router.replace({
+    query: {
+      ...route.query,
+      from,
+      to,
+      preset: preset || undefined,
+    },
+  })
+}, { immediate: true })
 </script>
