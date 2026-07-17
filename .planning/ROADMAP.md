@@ -18,7 +18,7 @@ Pausen-Erfassung vollständig von Start/Ende-Zeitpaar auf reine Dauer (Minuten) 
 
 </details>
 
-- [ ] **Phase 2: Auswertung — Grundlage, Navigation & Filter** - Neue `/reports`-View mit Zeitraum-/Träger-/Kita-Filter und korrekt berechneten Kennzahlen
+- [x] **Phase 2: Auswertung — Grundlage, Navigation & Filter** - Neue `/reports`-View mit Zeitraum-/Träger-/Kita-Filter und korrekt berechneten Kennzahlen (completed 2026-07-17)
 - [ ] **Phase 3: Auswertung — Charts, Tabelle & Export** - Balken-/Verlaufscharts, aufklappbare Träger→Kita-Tabelle mit Soll/Ist-Vergleich und CSV-Export
 
 ## Phase Details
@@ -57,7 +57,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 02-05-PLAN.md — Abnahme: Regressionsgate + Human-Verify (320px/D-07)
+- [x] 02-05-PLAN.md — Abnahme: Regressionsgate + Human-Verify (320px/D-07)
 
 **Canonical refs:**
 
@@ -109,7 +109,7 @@ Phasen laufen in numerischer Reihenfolge: 2 → 3
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 1. Pausen-Dauer-Erfassung | v1.0 | — | Complete | 2026-05-30 |
-| 2. Grundlage, Navigation & Filter | v1.1 | 4/5 | In Progress|  |
+| 2. Grundlage, Navigation & Filter | v1.1 | 5/5 | Complete   | 2026-07-17 |
 | 3. Charts, Tabelle & Export | v1.1 | 0/TBD | Not started | - |
 
 ## Requirement Coverage
