@@ -43,16 +43,28 @@
       <!-- Row 3: Träger / Kita selects folgt in Task 3 -->
     </div>
 
+    <!-- Initialer Ladezustand (UI-SPEC §5.1) — dieselbe grid-cols-4-Form wie
+         die späteren Kennzahlen-Kacheln, mit animate-pulse statt Zahlen. -->
+    <div v-if="initialLoading" class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4 mb-3">
+      <div class="grid grid-cols-4 gap-2">
+        <div v-for="i in 4" :key="i" class="flex flex-col items-center sm:items-start gap-1 px-1 sm:px-3">
+          <div class="h-2.5 w-10 bg-gray-100 rounded animate-pulse"></div>
+          <div class="h-4 sm:h-7 w-12 bg-gray-100 rounded animate-pulse"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- Kennzahlen-Kopfzeile und Leerzustand folgen in Plan 04 -->
   </div>
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft } from 'lucide-vue-next'
 import dayjs from 'dayjs'
 import 'dayjs/locale/de'
+import { assignmentsApi, providersApi, kitasApi } from '../api'
 
 dayjs.locale('de')
 
@@ -62,6 +74,14 @@ const router = useRouter()
 // Befüllt erst in Task 2 (Range-scoped Daten-Laden) — hier bereits deklariert,
 // damit monthOptions (unten) ohne ReferenceError auswerten kann.
 const assignments = ref([])
+const providers = ref([])
+const kitas = ref([])
+
+// UI-SPEC §5: initialLoading trägt das einmalige Skeleton beim ersten Mount,
+// refetching dimmt (in Plan 04) den Kennzahlen-Bereich bei jedem weiteren
+// Range-/Filter-Wechsel — die Filterleiste selbst ist nie gedimmt.
+const initialLoading = ref(true)
+const refetching = ref(false)
 
 const PRESET_KEYS = ['thisYear', 'last12', 'lastYear']
 const MONTH_RE = /^\d{4}-\d{2}$/
@@ -140,7 +160,10 @@ const onToMonthChange = () => {
 // geladenen Monat (letzterer trägt erst nach Task 2 etwas bei).
 const monthOptions = computed(() => {
   const currentMonthKey = dayjs().format('YYYY-MM')
-  const yearMinus2Jan = dayjs().subtract(2, 'year').startOf('year').format('YYYY-MM')
+  // Jahr direkt um zwei verringert (nicht per dayjs-subtract-Aufruf auf
+  // Jahresebene) — dient nur der Select-Untergrenze (D-04), nicht dem
+  // API-Lade-Fenster (D-03 bleibt exakt range-genau, siehe loadAssignments).
+  const yearMinus2Jan = dayjs().year(dayjs().year() - 2).startOf('year').format('YYYY-MM')
   let earliestLoaded = null
   for (const a of assignments.value) {
     const key = a.date.slice(0, 7)
@@ -176,4 +199,47 @@ watch([fromMonth, toMonth, activePreset], ([from, to, preset]) => {
     },
   })
 }, { immediate: true })
+
+// D-03: exakt die Range-Grenzen laden, kein pauschales Fenster. Der Bis-Monat
+// muss vollständig enthalten sein — toMonth + '-01' würde den Rest des
+// Monats abschneiden.
+const dateRange = () => ({
+  from: fromMonth.value + '-01',
+  to: dayjs(toMonth.value + '-01').endOf('month').format('YYYY-MM-DD'),
+})
+
+// Last-request-wins: jeder Fetch merkt sich seinen reqId vor dem await und
+// schreibt das Ergebnis nur, wenn er noch der aktuellste ist (T-02-08).
+let reqId = 0
+const loadAssignments = async () => {
+  const { from, to } = dateRange()
+  const id = ++reqId
+  try {
+    const data = await assignmentsApi.list(from, to)
+    if (id === reqId) assignments.value = data
+  } finally {
+    if (id === reqId) refetching.value = false
+  }
+}
+
+onMounted(async () => {
+  try {
+    const [, providersData, kitasData] = await Promise.all([
+      loadAssignments(),
+      providersApi.list(),
+      kitasApi.list(),
+    ])
+    providers.value = providersData
+    kitas.value = kitasData
+  } finally {
+    initialLoading.value = false
+  }
+})
+
+// Nachladen bei Range-Wechsel: NUR assignments, providers/kitas ändern sich
+// nicht mit der Range (kein erneuter Fetch, D-03).
+watch([fromMonth, toMonth], () => {
+  refetching.value = true
+  loadAssignments()
+})
 </script>
