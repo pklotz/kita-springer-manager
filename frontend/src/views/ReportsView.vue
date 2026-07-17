@@ -78,6 +78,8 @@ import dayjs from 'dayjs'
 import 'dayjs/locale/de'
 import { assignmentsApi, providersApi, kitasApi } from '../api'
 import { effectiveProvider } from '../utils/provider'
+import { assignmentHours } from '../utils/hours'
+import { formatHours } from '../utils/time'
 
 dayjs.locale('de')
 
@@ -216,6 +218,52 @@ const enriched = computed(() =>
     provider: effectiveProvider(a, kitas.value, providers.value) || a.provider || null,
   })),
 )
+
+const today = dayjs().format('YYYY-MM-DD')
+
+// CALC-05: freie Tage und Zukunfts-Einsätze fliessen nicht in die Auswertung
+// ein. Bewusst `<=`, nicht `<` — heutige Einsätze zählen mit (Unterschied zu
+// HistoryView.vue Zeile 154, das den strikten Vergleich nutzt; massgeblich
+// ist WorktimeView.vue Zeile 121 mit `<=`). Bewusst OHNE eine Bedingung auf
+// Ist-Zeiten: die Auswertung muss ungebuchte Einsätze einschliessen und über
+// assignmentHours schätzen (CALC-02/CALC-03), sonst wären beide tot.
+// assignmentHours wird hier genau EINMAL pro Einsatz berechnet und als
+// `hours` angehängt — alle Kennzahlen-Computeds lesen nur noch `a.hours`.
+const consideredAll = computed(() =>
+  enriched.value
+    .filter(a => a.status !== 'free' && a.date <= today)
+    .map(a => ({ ...a, hours: assignmentHours(a) })),
+)
+
+// Kachel-Basis: consideredAll zusätzlich mit den aktiven Träger-/Kita-Filtern.
+const considered = computed(() => {
+  let list = consideredAll.value
+  if (providerFilter.value) list = list.filter(a => a.provider?.id === providerFilter.value)
+  if (kitaFilter.value) list = list.filter(a => a.kita_id === kitaFilter.value)
+  return list
+})
+
+// Kennzahlen (D-05, TAB-01).
+const totalMin = computed(() => considered.value.reduce((sum, a) => sum + a.hours.minutes, 0))
+const totalCount = computed(() => considered.value.length)
+const avgMin = computed(() => (totalCount.value ? Math.round(totalMin.value / totalCount.value) : 0))
+const kitaCount = computed(() => new Set(considered.value.map(a => a.kita_id).filter(Boolean)).size)
+
+// Herkunft (CALC-03) — bookedCount + estimatedCount === totalCount, da
+// assignmentHours immer genau eine der beiden Quellen liefert.
+const bookedCount = computed(() => considered.value.filter(a => a.hours.source === 'booked').length)
+const estimatedCount = computed(() => considered.value.filter(a => a.hours.source === 'estimated').length)
+
+// Anteil am Gesamtvolumen (D-06): Zähler ist das gefilterte totalMin, Nenner
+// ist die Stundensumme über consideredAll OHNE Träger-/Kita-Filter — der
+// Nenner hängt allein am Zeitraum, nicht an den aktiven Filtern.
+const sharePercent = computed(() => {
+  const denominator = consideredAll.value.reduce((sum, a) => sum + a.hours.minutes, 0)
+  if (!denominator) return '0%'
+  const percent = Math.round((totalMin.value / denominator) * 100)
+  if (percent === 0 && totalMin.value > 0) return '<1%'
+  return `${percent}%`
+})
 
 // Träger-Select: nur Träger mit Einsätzen im geladenen Zeitraum (Muster
 // providersInMonth aus WorktimeView.vue).
