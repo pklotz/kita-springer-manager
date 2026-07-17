@@ -81,7 +81,7 @@ Plans:
 
 **Success Criteria** (what must be TRUE):
 
-  1. Benutzerin sieht die Stunden pro Kita als absteigend sortiertes Balkenchart in der Farbe des jeweiligen Trägers sowie die Anzahl Einsätze pro Kita
+  1. Benutzerin sieht die Einsätze pro Kita als absteigend sortiertes Balkenchart in der Farbe des jeweiligen Trägers, mit den Stunden je Kita als Text (Wortlaut nachgezogen gemäß D-02)
   2. Benutzerin sieht die Stunden pro Träger mit Anteil am Gesamtvolumen sowie den Verlauf der Stunden pro Monat, gestapelt nach Träger; beim Zeigen auf ein Chart-Element erscheinen dessen Detailwerte
   3. Benutzerin klappt in der Tabelle eine Trägerzeile auf und sieht dessen Kitas mit Einsätzen, Stunden und Ø Stunden pro Einsatz sowie je Kita/Träger den Vergleich geplante gegen geleistete Stunden mit erkennbarer Abweichung
   4. Benutzerin liest Tabelle und Charts auf dem Handy, ohne horizontal scrollen zu müssen
