@@ -53,7 +53,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 02-04-PLAN.md — Kennzahlen: vier Kacheln, Herkunfts-Zeile, zwei Leerzustände
+- [x] 02-04-PLAN.md — Kennzahlen: vier Kacheln, Herkunfts-Zeile, zwei Leerzustände
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -109,7 +109,7 @@ Phasen laufen in numerischer Reihenfolge: 2 → 3
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 1. Pausen-Dauer-Erfassung | v1.0 | — | Complete | 2026-05-30 |
-| 2. Grundlage, Navigation & Filter | v1.1 | 3/5 | In Progress|  |
+| 2. Grundlage, Navigation & Filter | v1.1 | 4/5 | In Progress|  |
 | 3. Charts, Tabelle & Export | v1.1 | 0/TBD | Not started | - |
 
 ## Requirement Coverage
