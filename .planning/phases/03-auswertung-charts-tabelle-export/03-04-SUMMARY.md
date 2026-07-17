@@ -91,3 +91,10 @@ None - no external service configuration required.
 ---
 *Phase: 03-auswertung-charts-tabelle-export*
 *Completed: 2026-07-17*
+
+## Self-Check: PASSED
+
+- FOUND: frontend/src/components/ReportsTable.vue
+- FOUND: 4c782a2 (Task 1 commit)
+- FOUND: faf6248 (Task 2 commit)
+- FOUND: 1488e9d (this SUMMARY commit)
