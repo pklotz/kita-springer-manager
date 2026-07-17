@@ -92,7 +92,7 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 03-01-PLAN.md — Fundament: `hours.js`-Fix (hasActual Start UND Ende, D-09), geteilte Aggregation `utils/reportAggregate.js`, Tooltip-Composable `composables/useChartTooltip.js`
+- [x] 03-01-PLAN.md — Fundament: `hours.js`-Fix (hasActual Start UND Ende, D-09), geteilte Aggregation `utils/reportAggregate.js`, Tooltip-Composable `composables/useChartTooltip.js`
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -126,7 +126,7 @@ Phasen laufen in numerischer Reihenfolge: 2 → 3
 |-------|-----------|----------------|--------|-----------|
 | 1. Pausen-Dauer-Erfassung | v1.0 | — | Complete | 2026-05-30 |
 | 2. Grundlage, Navigation & Filter | v1.1 | 5/5 | Complete   | 2026-07-17 |
-| 3. Charts, Tabelle & Export | v1.1 | 0/6 | Planned | - |
+| 3. Charts, Tabelle & Export | v1.1 | 1/6 | In Progress|  |
 
 ## Requirement Coverage
 
