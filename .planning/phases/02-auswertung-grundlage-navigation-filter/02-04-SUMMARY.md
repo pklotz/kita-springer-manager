@@ -117,3 +117,12 @@ None - no external service configuration required.
 ---
 *Phase: 02-auswertung-grundlage-navigation-filter*
 *Completed: 2026-07-17*
+
+## Self-Check: PASSED
+
+- FOUND: frontend/src/views/ReportsView.vue
+- FOUND: .planning/phases/02-auswertung-grundlage-navigation-filter/02-04-SUMMARY.md
+- FOUND: 88f1558 (feat(02-04): Aggregation — berücksichtigte Einsätze, Summen, Herkunfts-Zählung)
+- FOUND: 994fcf7 (feat(02-04): Kennzahlen-Kacheln und Herkunfts-Zeile)
+- FOUND: 711655d (feat(02-04): Zwei Leerzustände mit Ausweg)
+- FOUND: 5ca733c (docs(02-04): complete Kennzahlen-Kopfzeile, Herkunfts-Zeile, Leerzustände plan)
