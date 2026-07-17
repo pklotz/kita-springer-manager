@@ -111,3 +111,12 @@ None - no external service configuration required.
 ---
 *Phase: 03-auswertung-charts-tabelle-export*
 *Completed: 2026-07-17*
+
+## Self-Check: PASSED
+
+All created files and commit hashes verified present:
+- FOUND: frontend/src/utils/hours.js
+- FOUND: frontend/src/utils/reportAggregate.js
+- FOUND: frontend/src/composables/useChartTooltip.js
+- FOUND: .planning/phases/03-auswertung-charts-tabelle-export/03-01-SUMMARY.md
+- FOUND: a073e77, d06b2c9, 6fa9dee, b6ce655
