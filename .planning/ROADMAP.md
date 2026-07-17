@@ -32,6 +32,7 @@ Pausen-Erfassung vollständig von Start/Ende-Zeitpaar auf reine Dauer (Minuten) 
 **Requirements**: NAV-01, NAV-02, FILT-01, FILT-02, FILT-03, FILT-04, FILT-05, FILT-06, CALC-01, CALC-02, CALC-03, CALC-04, CALC-05, TAB-01
 
 **Success Criteria** (what must be TRUE):
+
   1. Benutzerin öffnet die Auswertung über einen neuen Button neben "Historie" im Kalender-Header, findet sie unter `/reports` und kehrt per Back-Button dorthin zurück, wo sie herkam
   2. Benutzerin wählt den Zeitraum als Monats-Range (Von/Bis) oder per Preset (Dieses Jahr, Letzte 12 Monate, Letztes Jahr) und filtert zusätzlich auf einen Träger sowie eine Kita, wobei die Kita-Auswahl nur Kitas des gewählten Trägers zeigt
   3. Zeitraum und Filter bleiben in der URL erhalten — Reload und Browser-Back stellen denselben Stand wieder her
@@ -41,13 +42,25 @@ Pausen-Erfassung vollständig von Start/Ende-Zeitpaar auf reine Dauer (Minuten) 
 **Plans**: 5 plans in 4 waves
 
 Plans:
+**Wave 1**
+
 - [ ] 02-01-PLAN.md — Rechengrundlage: `utils/provider.js` (effectiveProvider extrahiert) + `utils/hours.js` (Stunden mit Herkunfts-Flag)
 - [ ] 02-02-PLAN.md — Einstieg: Route `/reports`, Nav-Button neben "Historie", ReportsView-Shell
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 02-03-PLAN.md — Filterleiste: Preset-Chips, Von/Bis, Träger/Kita mit Kaskade, URL-Sync, range-genaues Laden
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 02-04-PLAN.md — Kennzahlen: vier Kacheln, Herkunfts-Zeile, zwei Leerzustände
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 02-05-PLAN.md — Abnahme: Regressionsgate + Human-Verify (320px/D-07)
 
 **Canonical refs:**
+
 - `frontend/src/router/index.js` — neue Route `/reports`
 - `frontend/src/views/CalendarView.vue` — neuer Button neben dem bestehenden `/history`-Link (Zeile ~16–19)
 - `frontend/src/views/ReportsView.vue` — neue View: Filterleiste, KPI-Kennzahlen, Leerzustand (Grundgerüst für Phase 3)
@@ -67,6 +80,7 @@ Plans:
 **Requirements**: CHART-01, CHART-02, CHART-03, CHART-04, CHART-05, TAB-02, TAB-03, TAB-04, TAB-05, EXP-01
 
 **Success Criteria** (what must be TRUE):
+
   1. Benutzerin sieht die Stunden pro Kita als absteigend sortiertes Balkenchart in der Farbe des jeweiligen Trägers sowie die Anzahl Einsätze pro Kita
   2. Benutzerin sieht die Stunden pro Träger mit Anteil am Gesamtvolumen sowie den Verlauf der Stunden pro Monat, gestapelt nach Träger; beim Zeigen auf ein Chart-Element erscheinen dessen Detailwerte
   3. Benutzerin klappt in der Tabelle eine Trägerzeile auf und sieht dessen Kitas mit Einsätzen, Stunden und Ø Stunden pro Einsatz sowie je Kita/Träger den Vergleich geplante gegen geleistete Stunden mit erkennbarer Abweichung
@@ -76,6 +90,7 @@ Plans:
 **Plans**: TBD
 
 **Canonical refs:**
+
 - `frontend/src/views/ReportsView.vue` — Einbindung der neuen Chart- und Tabellen-Komponenten
 - `frontend/src/components/ReportsChartKita.vue` — neues Balkenchart Stunden/Einsätze pro Kita (Träger-Farbe)
 - `frontend/src/components/ReportsChartProvider.vue` — neues Chart Stunden pro Träger + Anteil
