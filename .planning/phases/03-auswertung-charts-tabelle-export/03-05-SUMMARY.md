@@ -118,3 +118,10 @@ None - no external service configuration required. `exportReportCsv` ist rein cl
 ---
 *Phase: 03-auswertung-charts-tabelle-export*
 *Completed: 2026-07-17*
+
+## Self-Check: PASSED
+
+All created files and commit hashes verified present:
+- FOUND: frontend/src/utils/csv.js
+- FOUND: .planning/phases/03-auswertung-charts-tabelle-export/03-05-SUMMARY.md
+- FOUND: 6a65775, adad13f
