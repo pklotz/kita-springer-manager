@@ -66,7 +66,83 @@
       </div>
     </div>
 
-    <!-- Kennzahlen-Kopfzeile und Leerzustand folgen in Plan 04 -->
+    <!-- Kennzahlen-Kopfzeile (D-05, TAB-01) — grid-cols-4 bleibt in jedem
+         Zustand vierspaltig (D-07), nur Schriftgrösse/Padding/Gap/Trenner
+         sind responsiv. refetching dimmt nur diese Card, nie die Filterleiste. -->
+    <div v-else-if="considered.length > 0"
+      class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4 mb-3"
+      :class="refetching ? 'opacity-50 pointer-events-none transition-opacity duration-150' : ''">
+      <div class="grid grid-cols-4 gap-2 sm:divide-x sm:divide-gray-100">
+        <div class="flex flex-col items-center sm:items-start text-center sm:text-left px-1 sm:px-3 min-w-0">
+          <div class="text-[10px] sm:text-xs text-gray-500 truncate w-full">
+            <span class="sm:hidden">Stunden</span><span class="hidden sm:inline">Total Stunden</span>
+          </div>
+          <div class="text-sm sm:text-2xl font-bold text-gray-800 tabular-nums truncate w-full">
+            {{ formatHours(totalMin) || 0 }}<span class="text-[9px] sm:text-sm font-normal text-gray-400 ml-0.5">h</span>
+          </div>
+        </div>
+        <div class="flex flex-col items-center sm:items-start text-center sm:text-left px-1 sm:px-3 min-w-0">
+          <div class="text-[10px] sm:text-xs text-gray-500 truncate w-full">
+            <span class="sm:hidden">Einsätze</span><span class="hidden sm:inline">Anzahl Einsätze</span>
+          </div>
+          <div class="text-sm sm:text-2xl font-bold text-gray-800 tabular-nums truncate w-full">
+            {{ totalCount }}
+          </div>
+        </div>
+        <div class="flex flex-col items-center sm:items-start text-center sm:text-left px-1 sm:px-3 min-w-0">
+          <div class="text-[10px] sm:text-xs text-gray-500 truncate w-full">
+            <span class="sm:hidden">Ø/Einsatz</span><span class="hidden sm:inline">Ø Stunden/Einsatz</span>
+          </div>
+          <div class="text-sm sm:text-2xl font-bold text-gray-800 tabular-nums truncate w-full">
+            {{ formatHours(avgMin) || 0 }}<span class="text-[9px] sm:text-sm font-normal text-gray-400 ml-0.5">h</span>
+          </div>
+        </div>
+        <div class="flex flex-col items-center sm:items-start text-center sm:text-left px-1 sm:px-3 min-w-0">
+          <template v-if="kitaFilter">
+            <div class="text-[10px] sm:text-xs text-gray-500 truncate w-full">
+              <span class="sm:hidden">Anteil</span><span class="hidden sm:inline">Anteil am Volumen</span>
+            </div>
+            <div class="text-sm sm:text-2xl font-bold text-gray-800 tabular-nums truncate w-full">
+              {{ sharePercent }}
+            </div>
+          </template>
+          <template v-else>
+            <div class="text-[10px] sm:text-xs text-gray-500 truncate w-full">
+              <span class="sm:hidden">Kitas</span><span class="hidden sm:inline">Bespielte Kitas</span>
+            </div>
+            <div class="text-sm sm:text-2xl font-bold text-gray-800 tabular-nums truncate w-full">
+              {{ kitaCount }}
+            </div>
+          </template>
+        </div>
+      </div>
+      <p v-if="estimatedCount > 0" class="text-xs text-gray-500 border-t border-gray-100 mt-2 pt-2">
+        {{ bookedCount }} von {{ totalCount }} {{ totalCount === 1 ? 'Einsatz' : 'Einsätzen' }} gebucht · {{ estimatedCount }} aus Planzeiten geschätzt
+      </p>
+    </div>
+
+    <!-- Leerzustand (FILT-06, D-10): Präzedenzregel — ist providerFilter ODER
+         kitaFilter gesetzt, gilt IMMER Variante B, auch wenn der ungefilterte
+         Zeitraum ebenfalls leer wäre. Die Filterleiste bleibt immer sichtbar. -->
+    <div v-else class="text-center py-12 sm:py-16"
+      :class="refetching ? 'opacity-50 pointer-events-none transition-opacity duration-150' : ''">
+      <template v-if="providerFilter || kitaFilter">
+        <p class="text-sm font-semibold text-gray-600 mb-1">Keine Treffer für diese Filter</p>
+        <p class="text-sm text-gray-400 mb-4">Für {{ filterLabel }} liegen im gewählten Zeitraum keine Einsätze vor.</p>
+        <button type="button" @click="resetFilters"
+          class="text-sm font-medium text-brand-500 hover:text-brand-600 underline underline-offset-2">
+          Filter zurücksetzen
+        </button>
+      </template>
+      <template v-else>
+        <p class="text-sm font-semibold text-gray-600 mb-1">Keine Einsätze in diesem Zeitraum</p>
+        <p class="text-sm text-gray-400 mb-4">Für {{ rangeLabel }} sind keine Einsätze erfasst.</p>
+        <button type="button" @click="applyPreset('last12')"
+          class="text-sm font-medium text-brand-500 hover:text-brand-600 underline underline-offset-2">
+          Letzte 12 Monate anzeigen
+        </button>
+      </template>
+    </div>
   </div>
 </template>
 
@@ -78,6 +154,8 @@ import dayjs from 'dayjs'
 import 'dayjs/locale/de'
 import { assignmentsApi, providersApi, kitasApi } from '../api'
 import { effectiveProvider } from '../utils/provider'
+import { assignmentHours } from '../utils/hours'
+import { formatHours } from '../utils/time'
 
 dayjs.locale('de')
 
@@ -217,6 +295,52 @@ const enriched = computed(() =>
   })),
 )
 
+const today = dayjs().format('YYYY-MM-DD')
+
+// CALC-05: freie Tage und Zukunfts-Einsätze fliessen nicht in die Auswertung
+// ein. Bewusst `<=`, nicht `<` — heutige Einsätze zählen mit (Unterschied zu
+// HistoryView.vue Zeile 154, das den strikten Vergleich nutzt; massgeblich
+// ist WorktimeView.vue Zeile 121 mit `<=`). Bewusst OHNE eine Bedingung auf
+// Ist-Zeiten: die Auswertung muss ungebuchte Einsätze einschliessen und über
+// assignmentHours schätzen (CALC-02/CALC-03), sonst wären beide tot.
+// assignmentHours wird hier genau EINMAL pro Einsatz berechnet und als
+// `hours` angehängt — alle Kennzahlen-Computeds lesen nur noch `a.hours`.
+const consideredAll = computed(() =>
+  enriched.value
+    .filter(a => a.status !== 'free' && a.date <= today)
+    .map(a => ({ ...a, hours: assignmentHours(a) })),
+)
+
+// Kachel-Basis: consideredAll zusätzlich mit den aktiven Träger-/Kita-Filtern.
+const considered = computed(() => {
+  let list = consideredAll.value
+  if (providerFilter.value) list = list.filter(a => a.provider?.id === providerFilter.value)
+  if (kitaFilter.value) list = list.filter(a => a.kita_id === kitaFilter.value)
+  return list
+})
+
+// Kennzahlen (D-05, TAB-01).
+const totalMin = computed(() => considered.value.reduce((sum, a) => sum + a.hours.minutes, 0))
+const totalCount = computed(() => considered.value.length)
+const avgMin = computed(() => (totalCount.value ? Math.round(totalMin.value / totalCount.value) : 0))
+const kitaCount = computed(() => new Set(considered.value.map(a => a.kita_id).filter(Boolean)).size)
+
+// Herkunft (CALC-03) — bookedCount + estimatedCount === totalCount, da
+// assignmentHours immer genau eine der beiden Quellen liefert.
+const bookedCount = computed(() => considered.value.filter(a => a.hours.source === 'booked').length)
+const estimatedCount = computed(() => considered.value.filter(a => a.hours.source === 'estimated').length)
+
+// Anteil am Gesamtvolumen (D-06): Zähler ist das gefilterte totalMin, Nenner
+// ist die Stundensumme über consideredAll OHNE Träger-/Kita-Filter — der
+// Nenner hängt allein am Zeitraum, nicht an den aktiven Filtern.
+const sharePercent = computed(() => {
+  const denominator = consideredAll.value.reduce((sum, a) => sum + a.hours.minutes, 0)
+  if (!denominator) return '0%'
+  const percent = Math.round((totalMin.value / denominator) * 100)
+  if (percent === 0 && totalMin.value > 0) return '<1%'
+  return `${percent}%`
+})
+
 // Träger-Select: nur Träger mit Einsätzen im geladenen Zeitraum (Muster
 // providersInMonth aus WorktimeView.vue).
 const providersInRange = computed(() => {
@@ -253,6 +377,26 @@ watch(kitaFilter, (kitaId) => {
   const kita = kitas.value.find(k => k.id === kitaId)
   if (kita?.provider_id) providerFilter.value = kita.provider_id
 })
+
+// Leerzustand Variante B (FILT-06, D-10): benennt die aktiven Filter mit
+// ihren Klartext-Namen für die Body-Copy "Für {filterLabel} liegen …".
+const filterLabel = computed(() => {
+  const providerName = providerFilter.value
+    ? providers.value.find(p => p.id === providerFilter.value)?.name || ''
+    : ''
+  const kitaName = kitaFilter.value
+    ? kitas.value.find(k => k.id === kitaFilter.value)?.name || ''
+    : ''
+  if (providerName && kitaName) return `${providerName} · ${kitaName}`
+  return providerName || kitaName
+})
+
+// Leerzustand-CTA Variante B: setzt ausschliesslich die Träger-/Kita-Filter
+// zurück — Zeitraum und Chip-Zustand bleiben unangetastet (UI-SPEC §6).
+const resetFilters = () => {
+  providerFilter.value = ''
+  kitaFilter.value = ''
+}
 
 watch([fromMonth, toMonth, activePreset, providerFilter, kitaFilter], ([from, to, preset, provider, kita]) => {
   router.replace({
