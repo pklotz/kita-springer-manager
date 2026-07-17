@@ -129,3 +129,12 @@ None - no external service configuration required.
 ---
 *Phase: 02-auswertung-grundlage-navigation-filter*
 *Completed: 2026-07-17*
+
+## Self-Check: PASSED
+
+- FOUND: frontend/src/views/ReportsView.vue
+- FOUND: .planning/phases/02-auswertung-grundlage-navigation-filter/02-03-SUMMARY.md
+- FOUND: d38f083 (feat(02-03): Zeitraum-State — Presets, Von/Bis-Selects, URL-Sync)
+- FOUND: 0f6748b (feat(02-03): Range-scoped Daten-Laden mit Ladezustand)
+- FOUND: 5a61955 (feat(02-03): Träger- und Kita-Filter mit Kaskade und range-skopierter Kita-Liste)
+- FOUND: 8804fcf (docs(02-03): complete Filterleiste — Zeitraum, Träger, Kita plan)
