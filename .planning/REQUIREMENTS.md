@@ -14,11 +14,11 @@
 
 ### Zeitraum & Filter
 
-- [ ] **FILT-01**: Benutzerin wählt den Auswertungszeitraum als Monats-Range (Von-Monat / Bis-Monat)
-- [ ] **FILT-02**: Benutzerin wählt einen Zeitraum per Preset (Dieses Jahr, Letzte 12 Monate, Letztes Jahr)
-- [ ] **FILT-03**: Benutzerin filtert die Auswertung auf einen Träger
-- [ ] **FILT-04**: Benutzerin filtert die Auswertung auf eine Kita, wobei die Kita-Auswahl nur Kitas des gewählten Trägers anbietet
-- [ ] **FILT-05**: Zeitraum und Filter bleiben in der URL erhalten, sodass Reload und Back-Button den Stand wiederherstellen
+- [x] **FILT-01**: Benutzerin wählt den Auswertungszeitraum als Monats-Range (Von-Monat / Bis-Monat)
+- [x] **FILT-02**: Benutzerin wählt einen Zeitraum per Preset (Dieses Jahr, Letzte 12 Monate, Letztes Jahr)
+- [x] **FILT-03**: Benutzerin filtert die Auswertung auf einen Träger
+- [x] **FILT-04**: Benutzerin filtert die Auswertung auf eine Kita, wobei die Kita-Auswahl nur Kitas des gewählten Trägers anbietet
+- [x] **FILT-05**: Zeitraum und Filter bleiben in der URL erhalten, sodass Reload und Back-Button den Stand wiederherstellen
 - [ ] **FILT-06**: Benutzerin sieht eine verständliche Meldung, wenn im gewählten Zeitraum keine Einsätze liegen
 
 ### Stundenlogik
@@ -77,11 +77,11 @@ Erfasst, aber nicht in v1.1.
 |-------------|-------|--------|
 | NAV-01 | Phase 2 | Pending |
 | NAV-02 | Phase 2 | Pending |
-| FILT-01 | Phase 2 | Pending |
-| FILT-02 | Phase 2 | Pending |
-| FILT-03 | Phase 2 | Pending |
-| FILT-04 | Phase 2 | Pending |
-| FILT-05 | Phase 2 | Pending |
+| FILT-01 | Phase 2 | Complete |
+| FILT-02 | Phase 2 | Complete |
+| FILT-03 | Phase 2 | Complete |
+| FILT-04 | Phase 2 | Complete |
+| FILT-05 | Phase 2 | Complete |
 | FILT-06 | Phase 2 | Pending |
 | CALC-01 | Phase 2 | Pending |
 | CALC-02 | Phase 2 | Pending |
