@@ -31,7 +31,7 @@
 
 ### Visualisierung
 
-- [ ] **CHART-01**: Benutzerin sieht die Stunden pro Kita als absteigend sortiertes Balkenchart in der Farbe des jeweiligen Trägers
+- [ ] **CHART-01**: Benutzerin sieht die Einsätze pro Kita als absteigend sortiertes Balkenchart in der Farbe des jeweiligen Trägers, mit den Stunden je Kita als Text (Wortlaut nachgezogen gemäß D-02, Phase 3: Balkenlänge = Einsätze statt Stunden)
 - [ ] **CHART-02**: Benutzerin sieht die Anzahl Einsätze pro Kita
 - [ ] **CHART-03**: Benutzerin sieht die Stunden pro Träger mit Anteil am Gesamtvolumen
 - [ ] **CHART-04**: Benutzerin sieht den Verlauf der Stunden pro Monat, gestapelt nach Träger
