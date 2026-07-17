@@ -44,8 +44,8 @@ Pausen-Erfassung vollständig von Start/Ende-Zeitpaar auf reine Dauer (Minuten) 
 Plans:
 **Wave 1**
 
-- [ ] 02-01-PLAN.md — Rechengrundlage: `utils/provider.js` (effectiveProvider extrahiert) + `utils/hours.js` (Stunden mit Herkunfts-Flag)
-- [ ] 02-02-PLAN.md — Einstieg: Route `/reports`, Nav-Button neben "Historie", ReportsView-Shell
+- [x] 02-01-PLAN.md — Rechengrundlage: `utils/provider.js` (effectiveProvider extrahiert) + `utils/hours.js` (Stunden mit Herkunfts-Flag)
+- [x] 02-02-PLAN.md — Einstieg: Route `/reports`, Nav-Button neben "Historie", ReportsView-Shell
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -109,7 +109,7 @@ Phasen laufen in numerischer Reihenfolge: 2 → 3
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 1. Pausen-Dauer-Erfassung | v1.0 | — | Complete | 2026-05-30 |
-| 2. Grundlage, Navigation & Filter | v1.1 | 0/5 | Planned | - |
+| 2. Grundlage, Navigation & Filter | v1.1 | 2/5 | In Progress|  |
 | 3. Charts, Tabelle & Export | v1.1 | 0/TBD | Not started | - |
 
 ## Requirement Coverage
