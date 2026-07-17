@@ -96,10 +96,10 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 03-02-PLAN.md — Kita-Chart `ReportsChartKita.vue` (Einsätze-Balken in Trägerfarbe) + REQUIREMENTS.md CHART-01 nachziehen (D-02)
-- [ ] 03-03-PLAN.md — Träger-100%-Balken `ReportsChartProvider.vue` + Monats-Verlauf `ReportsChartTrend.vue` (<3-Monats-Gate)
-- [ ] 03-04-PLAN.md — Zweistufige Träger→Kita-Tabelle `ReportsTable.vue` mit Plan/Ist-Vergleich, zwei Renderings
-- [ ] 03-05-PLAN.md — CSV-Export `utils/csv.js` (Excel-freundlich, Formel-Injektion gehärtet)
+- [x] 03-02-PLAN.md — Kita-Chart `ReportsChartKita.vue` (Einsätze-Balken in Trägerfarbe) + REQUIREMENTS.md CHART-01 nachziehen (D-02)
+- [x] 03-03-PLAN.md — Träger-100%-Balken `ReportsChartProvider.vue` + Monats-Verlauf `ReportsChartTrend.vue` (<3-Monats-Gate)
+- [x] 03-04-PLAN.md — Zweistufige Träger→Kita-Tabelle `ReportsTable.vue` mit Plan/Ist-Vergleich, zwei Renderings
+- [x] 03-05-PLAN.md — CSV-Export `utils/csv.js` (Excel-freundlich, Formel-Injektion gehärtet)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -126,7 +126,7 @@ Phasen laufen in numerischer Reihenfolge: 2 → 3
 |-------|-----------|----------------|--------|-----------|
 | 1. Pausen-Dauer-Erfassung | v1.0 | — | Complete | 2026-05-30 |
 | 2. Grundlage, Navigation & Filter | v1.1 | 5/5 | Complete   | 2026-07-17 |
-| 3. Charts, Tabelle & Export | v1.1 | 1/6 | In Progress|  |
+| 3. Charts, Tabelle & Export | v1.1 | 5/6 | In Progress|  |
 
 ## Requirement Coverage
 
