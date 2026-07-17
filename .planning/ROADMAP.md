@@ -49,7 +49,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 02-03-PLAN.md — Filterleiste: Preset-Chips, Von/Bis, Träger/Kita mit Kaskade, URL-Sync, range-genaues Laden
+- [x] 02-03-PLAN.md — Filterleiste: Preset-Chips, Von/Bis, Träger/Kita mit Kaskade, URL-Sync, range-genaues Laden
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -109,7 +109,7 @@ Phasen laufen in numerischer Reihenfolge: 2 → 3
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 1. Pausen-Dauer-Erfassung | v1.0 | — | Complete | 2026-05-30 |
-| 2. Grundlage, Navigation & Filter | v1.1 | 2/5 | In Progress|  |
+| 2. Grundlage, Navigation & Filter | v1.1 | 3/5 | In Progress|  |
 | 3. Charts, Tabelle & Export | v1.1 | 0/TBD | Not started | - |
 
 ## Requirement Coverage
