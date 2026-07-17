@@ -9,7 +9,11 @@ import { netWorkMinutes, diffMinutes, requiredBreakMinutes } from './time'
 // not resolve the provider itself and does not import that module;
 // enrichment happens in the caller.
 export function assignmentHours(a) {
-  const hasActual = a.actual_start_time || a.actual_end_time
+  // hasActual verlangt BEIDE Ist-Zeiten (D-09/WR-03): ein halb gebuchter
+  // Einsatz (nur Start ODER nur Ende) gilt als geschätzt, nicht als "gebucht
+  // mit 0 Minuten" — sonst erzeugt er eine erfundene -100%-Abweichung gegen
+  // die Planzeit in TAB-04.
+  const hasActual = a.actual_start_time && a.actual_end_time
   if (hasActual) {
     return {
       minutes: netWorkMinutes(a.actual_start_time, a.actual_break_minutes, a.actual_end_time),
