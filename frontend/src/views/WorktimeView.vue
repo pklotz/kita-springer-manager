@@ -71,6 +71,7 @@ import { assignmentsApi, providersApi, kitasApi, downloadsApi } from '../api'
 import {
   netWorkMinutes, breakMinutes, grossWorkMinutes, requiredBreakMinutes,
 } from '../utils/time'
+import { effectiveProvider } from '../utils/provider'
 import WorktimeTable from '../components/WorktimeTable.vue'
 import WorktimeChart from '../components/WorktimeChart.vue'
 
@@ -84,18 +85,6 @@ const kitas = ref([])
 const selectedMonth = ref(route.query.month || dayjs().format('YYYY-MM'))
 const filterProvider = ref(route.query.provider || '')
 const groupByProvider = ref(route.query.group === '1')
-
-// Assignment.provider_id is sometimes empty (manual entries); fall back to the
-// Kita's provider so grouping/filtering still works.
-const effectiveProvider = (a) => {
-  let pid = a.provider_id
-  if (!pid) {
-    const kita = kitas.value.find(k => k.id === a.kita_id)
-    pid = kita?.provider_id || ''
-  }
-  if (!pid) return null
-  return providers.value.find(p => p.id === pid) || null
-}
 
 // Keep URL synced so Historie → Arbeitszeit links preserve context AND
 // $router.back() from a detail page restores month + filter + grouping.
@@ -121,7 +110,7 @@ const recorded = computed(() =>
       a.date <= today &&
       (a.actual_start_time || a.actual_end_time)
     )
-    .map(a => ({ ...a, provider: effectiveProvider(a) || a.provider || null })),
+    .map(a => ({ ...a, provider: effectiveProvider(a, kitas.value, providers.value) || a.provider || null })),
 )
 
 const availableMonths = computed(() => {
