@@ -17,6 +17,10 @@
           class="flex items-center gap-1 text-sm bg-gray-100 text-gray-600 px-3 py-1.5 rounded-lg hover:bg-gray-200 transition-colors">
           <History class="w-4 h-4" /> Historie
         </RouterLink>
+        <RouterLink to="/reports"
+          class="flex items-center gap-1 text-sm bg-gray-100 text-gray-600 px-3 py-1.5 rounded-lg hover:bg-gray-200 transition-colors">
+          <BarChart3 class="w-4 h-4" /> Auswertung
+        </RouterLink>
         <button @click="showClosureForm = true"
           class="flex items-center gap-1 text-sm bg-gray-100 text-gray-600 px-3 py-1.5 rounded-lg hover:bg-gray-200 transition-colors">
           <CalendarOff class="w-4 h-4" /> Abwesenheit
@@ -48,7 +52,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { Plus, CalendarOff, Repeat, History } from 'lucide-vue-next'
+import { Plus, CalendarOff, Repeat, History, BarChart3 } from 'lucide-vue-next'
 import { RouterLink, useRouter, useRoute } from 'vue-router'
 import dayjs from 'dayjs'
 import { assignmentsApi, providersApi, closuresApi } from '../api'
