@@ -48,8 +48,9 @@ Phase 2 abgeschlossen (5/5 Plans). Phase 3: CONTEXT.md und UI-SPEC.md liegen vor
 | 260608-v68 | Einsatz-Edit next/prev Navigation + Abwesenheit-Überlappung Bugfix | 2026-06-08 | 9577b79 | [260608-v68-einsatz-edit-next-prev-navigation-abwese](./quick/260608-v68-einsatz-edit-next-prev-navigation-abwese/) |
 | 260619-c5p | ÖV-Verkehrsmittel-Filter (Bus/Tram/S-Bahn/Zug): Allow-Modi als System-Default + ephemer pro Einsatz | 2026-06-19 | 399c8ad | [260619-c5p-v-verkehrsmittel-filter-bus-tram-s-bahn-](./quick/260619-c5p-v-verkehrsmittel-filter-bus-tram-s-bahn-/) |
 | 260828-pnt | Kita-Auswahl beim Excel-Import verpflichtend machen | 2026-08-28 | 584082b | [260828-pnt-mandatory-kita-import](./quick/260828-pnt-mandatory-kita-import/) |
+| 260828-pt3 | Reload-Button im Kalender | 2026-08-28 | 0553054 | [260828-pt3-kalender-reload-button](./quick/260828-pt3-kalender-reload-button/) |
 
-Last activity: 2026-08-28 - Completed quick task 260828-pnt: Kita-Auswahl beim Excel-Import verpflichtend machen
+Last activity: 2026-08-28 - Completed quick task 260828-pt3: Reload-Button im Kalender
 
 ## Current Position
 
