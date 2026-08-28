@@ -13,6 +13,10 @@
     <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
       <h3 class="font-semibold text-gray-700">Nächste Einsätze</h3>
       <div class="flex gap-2 flex-wrap">
+        <button @click="reload" :disabled="reloading" title="Aktualisieren"
+          class="flex items-center gap-1 text-sm bg-gray-100 text-gray-600 px-3 py-1.5 rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-50">
+          <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': reloading }" /> Aktualisieren
+        </button>
         <RouterLink to="/history"
           class="flex items-center gap-1 text-sm bg-gray-100 text-gray-600 px-3 py-1.5 rounded-lg hover:bg-gray-200 transition-colors">
           <History class="w-4 h-4" /> Historie
@@ -52,7 +56,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { Plus, CalendarOff, Repeat, History, BarChart3 } from 'lucide-vue-next'
+import { Plus, CalendarOff, Repeat, History, BarChart3, RefreshCw } from 'lucide-vue-next'
 import { RouterLink, useRouter, useRoute } from 'vue-router'
 import dayjs from 'dayjs'
 import { assignmentsApi, providersApi, closuresApi } from '../api'
@@ -74,6 +78,7 @@ const showClosureForm = ref(false)
 const showRecurringForm = ref(false)
 const editAssignment = ref(null)
 const newAssignmentDate = ref('')
+const reloading = ref(false)
 
 const monthFromQuery = route.query.month ? dayjs(route.query.month, 'YYYY-MM') : null
 const currentMonth = ref((monthFromQuery?.isValid() ? monthFromQuery : dayjs()).startOf('month'))
@@ -120,6 +125,16 @@ const load = async () => {
     providersApi.list(),
   ])
   await loadClosures()
+}
+
+const reload = async () => {
+  if (reloading.value) return
+  reloading.value = true
+  try {
+    await load()
+  } finally {
+    reloading.value = false
+  }
 }
 
 const onSaved = () => { showForm.value = false; editAssignment.value = null; load() }
