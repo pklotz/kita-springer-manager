@@ -291,13 +291,13 @@
         <input v-model="importDialog.month" type="month"
           class="w-full rounded-lg border border-gray-200 px-3 py-2 mb-3 focus:outline-none focus:ring-2 focus:ring-brand-500" />
 
-        <label class="block text-sm text-gray-600 mb-1">Kita (optional)</label>
+        <label class="block text-sm text-gray-600 mb-1">Kita *</label>
         <select v-model="importDialog.kitaId"
           class="w-full rounded-lg border border-gray-200 px-3 py-2 mb-1 focus:outline-none focus:ring-2 focus:ring-brand-500">
-          <option value="">– Kita aus Excel-Spalte ermitteln –</option>
+          <option value="" disabled>– Kita auswählen –</option>
           <option v-for="k in kitasOf(importDialog.provider.id)" :key="k.id" :value="k.id">{{ k.name }}</option>
         </select>
-        <p class="text-xs text-gray-500 mb-3">Wenn gesetzt, werden alle Einsätze dieser Kita zugeordnet — für Excel-Files, die nur eine Kita abbilden.</p>
+        <p class="text-xs text-gray-500 mb-3">Alle Einsätze aus dem Excel-File werden dieser Kita zugeordnet.</p>
 
         <label class="block text-sm text-gray-600 mb-1">Datei *</label>
         <input type="file" accept=".xlsx" @change="importDialog.file = $event.target.files[0]"
@@ -308,7 +308,7 @@
         <div class="flex gap-3">
           <button @click="closeImportDialog" :disabled="importDialog.loading"
             class="flex-1 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-50">Abbrechen</button>
-          <button @click="submitImport" :disabled="!importDialog.file || !importDialog.month || importDialog.loading"
+          <button @click="submitImport" :disabled="!importDialog.file || !importDialog.month || !importDialog.kitaId || importDialog.loading"
             class="flex-1 py-2 rounded-lg bg-brand-500 text-white hover:bg-brand-600 disabled:opacity-50 transition-colors">
             {{ importDialog.loading ? 'Importiere…' : 'Importieren' }}
           </button>
@@ -492,7 +492,7 @@ const openImportDialog = (p) => {
 const closeImportDialog = () => { importDialog.provider = null }
 const submitImport = async () => {
   const p = importDialog.provider
-  if (!p || !importDialog.file || !importDialog.month) return
+  if (!p || !importDialog.file || !importDialog.month || !importDialog.kitaId) return
   const [year, month] = importDialog.month.split('-').map(Number)
   importDialog.loading = true
   importDialog.error = ''

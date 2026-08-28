@@ -3,6 +3,7 @@ package handlers
 import (
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -148,7 +149,11 @@ func (h *Handler) ImportExcel(w http.ResponseWriter, r *http.Request) {
 			opts.Month = n
 		}
 	}
-	opts.KitaIDOverride = r.FormValue("kita_id")
+	opts.KitaIDOverride = strings.TrimSpace(r.FormValue("kita_id"))
+	if opts.KitaIDOverride == "" {
+		writeError(w, 400, "Bitte eine Kita auswählen")
+		return
+	}
 
 	result, err := importer.ImportExcel(h.db(), file, provider, opts)
 	if err != nil {
