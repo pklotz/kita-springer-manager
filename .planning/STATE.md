@@ -2,9 +2,13 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Auswertung
+current_phase: 03
+current_phase_name: Auswertung — Charts, Tabelle & Export
 status: executing
-last_updated: "2026-07-17T18:12:28.408Z"
-last_activity: 2026-07-17
+last_updated: "2026-10-04T09:37:29.241Z"
+last_activity: 2026-08-28
+last_activity_desc: "Completed quick task 260828-pt3: Reload-Button im Kalender"
+state_head: 2453a66b5e22b4f12294cb4be707c1494d29c1a0
 progress:
   total_phases: 2
   completed_phases: 1
@@ -49,6 +53,7 @@ Phase 2 abgeschlossen (5/5 Plans). Phase 3: CONTEXT.md und UI-SPEC.md liegen vor
 | 260619-c5p | ÖV-Verkehrsmittel-Filter (Bus/Tram/S-Bahn/Zug): Allow-Modi als System-Default + ephemer pro Einsatz | 2026-06-19 | 399c8ad | [260619-c5p-v-verkehrsmittel-filter-bus-tram-s-bahn-](./quick/260619-c5p-v-verkehrsmittel-filter-bus-tram-s-bahn-/) |
 | 260828-pnt | Kita-Auswahl beim Excel-Import verpflichtend machen | 2026-08-28 | 584082b | [260828-pnt-mandatory-kita-import](./quick/260828-pnt-mandatory-kita-import/) |
 | 260828-pt3 | Reload-Button im Kalender | 2026-08-28 | 0553054 | [260828-pt3-kalender-reload-button](./quick/260828-pt3-kalender-reload-button/) |
+| 5 | Makefile: govulncheck- und security-findings-Target | 2026-10-04 | 2453a66 | — |
 
 Last activity: 2026-08-28 - Completed quick task 260828-pt3: Reload-Button im Kalender
 
