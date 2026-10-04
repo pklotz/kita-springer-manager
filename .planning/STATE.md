@@ -5,10 +5,10 @@ milestone_name: Auswertung
 current_phase: 03
 current_phase_name: Auswertung — Charts, Tabelle & Export
 status: executing
-last_updated: "2026-10-04T09:45:22.272Z"
-last_activity: 2026-08-28
+last_updated: "2026-10-04T09:47:42.288Z"
+last_activity: 2026-10-04
 last_activity_desc: "Completed quick task 260828-pt3: Reload-Button im Kalender"
-state_head: e79147d47d1355a59690922147abb363e4c349ca
+state_head: 5202c7f881c3544f271197e386e24fc8cb307f13
 progress:
   total_phases: 2
   completed_phases: 1
@@ -55,6 +55,7 @@ Phase 2 abgeschlossen (5/5 Plans). Phase 3: CONTEXT.md und UI-SPEC.md liegen vor
 | 260828-pt3 | Reload-Button im Kalender | 2026-08-28 | 0553054 | [260828-pt3-kalender-reload-button](./quick/260828-pt3-kalender-reload-button/) |
 | 5 | Makefile: govulncheck- und security-findings-Target | 2026-10-04 | 2453a66 | — |
 | 261004-g9c | Security-Fixes: Go-Module, npm audit fix, Security-Workflow | 2026-10-04 | e79147d | [261004-g9c-security-fixes-go-module-npm-audit-fix-s](./quick/261004-g9c-security-fixes-go-module-npm-audit-fix-s/) |
+| 7 | Go auf 1.27.1 (go.mod, Dockerfile, CI) | 2026-10-04 | 5202c7f | — |
 
 Last activity: 2026-10-04 - Completed quick task 261004-g9c: Security-Fixes (Go-Module, npm audit fix, Security-Workflow)
 
