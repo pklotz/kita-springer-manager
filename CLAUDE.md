@@ -23,7 +23,7 @@ Dieses Planungsprojekt fokussiert auf eine gezielte Verbesserung der Pausen-Erfa
 ## Language & Runtime
 | Layer | Language | Version |
 |-------|----------|---------|
-| Backend | Go | 1.26 |
+| Backend | Go | 1.27 |
 | Frontend | JavaScript (ES modules) | Node 20 (build) |
 | Database | SQLite (pure Go) | modernc.org/sqlite v1.29.9 |
 ## Backend Frameworks & Libraries
