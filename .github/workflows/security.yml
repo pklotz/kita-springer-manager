@@ -80,8 +80,16 @@ jobs:
 
       - name: Vulnerability scan (Grype, fail on High/Critical)
         run: |
-          grype sbom:sbom/backend.cdx.json  --fail-on high
-          grype sbom:sbom/frontend.cdx.json --fail-on high
+          # Beide Scans laufen immer; ein Backend-Fehler darf Frontend-Funde nicht verdecken.
+          rc=0
+          grype sbom:sbom/backend.cdx.json  --fail-on high || rc=1
+          grype sbom:sbom/frontend.cdx.json --fail-on high || rc=1
+          exit $rc
+
+      - name: npm audit (Produktiv-Abhängigkeiten, fail on High)
+        if: always()
+        working-directory: frontend
+        run: npm audit --omit=dev --audit-level=high
 
   image-scan:
     name: Docker Image Vulnerability Scan
