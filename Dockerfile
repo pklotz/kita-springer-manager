@@ -19,7 +19,7 @@ RUN npm run build
 # ---------- Stage 2: Backend bauen (statisch, ohne CGO) ----------
 # Builder läuft ebenfalls auf der Host-Architektur und cross-compiliert via
 # GOARCH zur Ziel-Plattform — schneller als unter QEMU zu emulieren.
-FROM --platform=$BUILDPLATFORM golang:1.25-alpine AS backend
+FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS backend
 
 ARG TARGETOS
 ARG TARGETARCH

@@ -23,7 +23,7 @@ Dieses Planungsprojekt fokussiert auf eine gezielte Verbesserung der Pausen-Erfa
 ## Language & Runtime
 | Layer | Language | Version |
 |-------|----------|---------|
-| Backend | Go | 1.25 |
+| Backend | Go | 1.26 |
 | Frontend | JavaScript (ES modules) | Node 20 (build) |
 | Database | SQLite (pure Go) | modernc.org/sqlite v1.29.9 |
 ## Backend Frameworks & Libraries
@@ -32,12 +32,12 @@ Dieses Planungsprojekt fokussiert auf eine gezielte Verbesserung der Pausen-Erfa
 | `github.com/go-chi/chi/v5` | v5.2.2 | HTTP router + middleware |
 | `github.com/go-chi/cors` | v1.2.1 | CORS middleware |
 | `modernc.org/sqlite` | v1.29.9 | Pure-Go SQLite driver (no CGO) |
-| `golang.org/x/crypto` | v0.49.0 | bcrypt password hashing |
+| `golang.org/x/crypto` | v0.57.0 | bcrypt password hashing |
 | `github.com/go-pdf/fpdf` | v0.9.0 | PDF generation (worktime reports) |
-| `github.com/xuri/excelize/v2` | v2.10.1 | Excel (.xlsx) parsing and writing |
+| `github.com/xuri/excelize/v2` | v2.11.0 | Excel (.xlsx) parsing and writing |
 | `github.com/rickar/cal/v2` | v2.1.27 | Swiss public holiday calendar (per-canton) |
 | `github.com/google/uuid` | v1.6.0 | UUID generation for primary keys |
-| `github.com/PuerkitoBio/goquery` | v1.12.0 | HTML scraping (Kita data sources) |
+| `github.com/PuerkitoBio/goquery` | v1.13.0 | HTML scraping (Kita data sources) |
 | `log/slog` | stdlib | Structured JSON audit logging |
 ## Frontend Frameworks & Libraries
 | Library | Version | Purpose |
