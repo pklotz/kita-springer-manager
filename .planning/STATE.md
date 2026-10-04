@@ -5,10 +5,10 @@ milestone_name: Auswertung
 current_phase: 03
 current_phase_name: Auswertung — Charts, Tabelle & Export
 status: executing
-last_updated: "2026-10-04T09:37:29.241Z"
+last_updated: "2026-10-04T09:45:22.272Z"
 last_activity: 2026-08-28
 last_activity_desc: "Completed quick task 260828-pt3: Reload-Button im Kalender"
-state_head: 2453a66b5e22b4f12294cb4be707c1494d29c1a0
+state_head: e79147d47d1355a59690922147abb363e4c349ca
 progress:
   total_phases: 2
   completed_phases: 1
@@ -54,14 +54,15 @@ Phase 2 abgeschlossen (5/5 Plans). Phase 3: CONTEXT.md und UI-SPEC.md liegen vor
 | 260828-pnt | Kita-Auswahl beim Excel-Import verpflichtend machen | 2026-08-28 | 584082b | [260828-pnt-mandatory-kita-import](./quick/260828-pnt-mandatory-kita-import/) |
 | 260828-pt3 | Reload-Button im Kalender | 2026-08-28 | 0553054 | [260828-pt3-kalender-reload-button](./quick/260828-pt3-kalender-reload-button/) |
 | 5 | Makefile: govulncheck- und security-findings-Target | 2026-10-04 | 2453a66 | — |
+| 261004-g9c | Security-Fixes: Go-Module, npm audit fix, Security-Workflow | 2026-10-04 | e79147d | [261004-g9c-security-fixes-go-module-npm-audit-fix-s](./quick/261004-g9c-security-fixes-go-module-npm-audit-fix-s/) |
 
-Last activity: 2026-08-28 - Completed quick task 260828-pt3: Reload-Button im Kalender
+Last activity: 2026-10-04 - Completed quick task 261004-g9c: Security-Fixes (Go-Module, npm audit fix, Security-Workflow)
 
 ## Current Position
 
 Phase: 03 (Auswertung — Charts, Tabelle & Export) — EXECUTING
 Plan: 1 of 6
 Status: Executing Phase 03
-Last activity: 2026-07-17 -- Phase 03 execution started
+Last activity: 2026-10-04 - Completed quick task 261004-g9c: Security-Fixes (Go-Module, npm audit fix, Security-Workflow)
 
 Progress: [███░░░░░░░] 33% (1/3 Phasen abgeschlossen — v1.0 Phase 1 shipped)
