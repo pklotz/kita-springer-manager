@@ -43,3 +43,4 @@ frontend/dist/
 
 # Claude Code lokale Per-User-Permissions — niemals committen.
 .claude/settings.local.json
+security-reports/

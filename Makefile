@@ -1,4 +1,4 @@
-.PHONY: run build build-backup build-darwin-arm64 build-darwin-amd64 build-darwin-universal frontend-build frontend-dev dev lint vuln check \
+.PHONY: run build build-backup build-darwin-arm64 build-darwin-amd64 build-darwin-universal frontend-build frontend-dev dev lint vuln govulncheck check security-findings \
         docker-build docker-push sbom sbom-backend sbom-frontend sbom-clean grype grype-image tools-install release
 
 FRONTEND_DIR    := frontend
@@ -11,6 +11,7 @@ SBOM_DIR        := sbom
 GOBIN           := $(shell go env GOPATH)/bin
 CYCLONEDX_GOMOD := $(shell command -v cyclonedx-gomod 2>/dev/null || echo $(GOBIN)/cyclonedx-gomod)
 GRYPE           := $(shell command -v grype 2>/dev/null || echo $(GOBIN)/grype)
+GH              := $(shell command -v gh 2>/dev/null || echo /opt/homebrew/bin/gh)
 
 run:
 	go run ./cmd/server
@@ -58,9 +59,20 @@ lint:
 	  ec=$$?; mv go.mod.bak go.mod; mv go.sum.bak go.sum; \
 	  if [ $$ec -ne 0 ]; then echo "go.mod/go.sum not tidy — run 'go mod tidy' and commit"; exit 1; fi
 
-# Vulnerability scan against the Go vulnerability database.
-vuln:
+# ── Vulnerability-Scan (govulncheck) ──────────────────────────────────────────
+# Prüft den Go-Code gegen die Go-Vulnerability-DB (vuln.go.dev). Anders als Grype
+# meldet govulncheck nur Schwachstellen, deren betroffene Funktionen tatsächlich
+# aus unserem Code erreichbar sind; prüft zusätzlich die Go-Standardbibliothek
+# der lokalen Toolchain. Exit-Code ≠ 0 bei Funden.
+# Per `go run …@latest` statt installiertem Binary: wird immer mit der aktuellen
+# Go-Toolchain gebaut (ein mit älterem Go gebautes govulncheck scheitert nach
+# Go-Updates an "mismatch between the Go version") und nutzt stets die neueste
+# Version. Der Build wird vom Go-Cache wiederverwendet.
+govulncheck:
 	go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+# Alias (bestehender Name, von `check` genutzt).
+vuln: govulncheck
 
 # Composite quality gate — same checks the CI runs.
 check: lint vuln
@@ -122,6 +134,17 @@ grype-image: docker-build
 tools-install:
 	go install github.com/CycloneDX/cyclonedx-gomod/cmd/cyclonedx-gomod@latest
 	go install github.com/anchore/grype/cmd/grype@latest
+
+# ── Security-Findings aus GitHub (Workflow "Security") ────────────────────────
+# Holt die Logs der fehlgeschlagenen Jobs des letzten abgeschlossenen Laufs auf
+# main (oder RUN=<id>) per gh CLI und extrahiert die Grype-Tabellen. Ausgabe auf
+# stdout und nach security-reports/run-<id>.txt. Voraussetzung: gh auth login.
+# Wird vom Skill /security-triage genutzt.
+#   make security-findings
+#   make security-findings RUN=37140056679
+RUN :=
+security-findings:
+	@GH=$(GH) scripts/security-findings.sh $(RUN)
 
 # ── GitHub Release ────────────────────────────────────────────────────────────
 # Cross-Plattform-Binaries bauen und als GitHub-Release veröffentlichen.
