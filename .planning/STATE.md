@@ -56,14 +56,15 @@ Phase 2 abgeschlossen (5/5 Plans). Phase 3: CONTEXT.md und UI-SPEC.md liegen vor
 | 5 | Makefile: govulncheck- und security-findings-Target | 2026-10-04 | 2453a66 | — |
 | 261004-g9c | Security-Fixes: Go-Module, npm audit fix, Security-Workflow | 2026-10-04 | e79147d | [261004-g9c-security-fixes-go-module-npm-audit-fix-s](./quick/261004-g9c-security-fixes-go-module-npm-audit-fix-s/) |
 | 7 | Go auf 1.27.1 (go.mod, Dockerfile, CI) | 2026-10-04 | 5202c7f | — |
+| 261205-vmz | Security: Go-Module (excelize, x/net, x/crypto, chi) + npm update (Lauf 46479428773) | 2026-12-05 | 6424191 | [261205-vmz-security-go-module-npm-update-lauf-46479](./quick/261205-vmz-security-go-module-npm-update-lauf-46479/) |
 
-Last activity: 2026-10-04 - Completed quick task 261004-g9c: Security-Fixes (Go-Module, npm audit fix, Security-Workflow)
+Last activity: 2026-12-05 - Completed quick task 261205-vmz: Security-Fixes (Go-Module, npm update)
 
 ## Current Position
 
 Phase: 03 (Auswertung — Charts, Tabelle & Export) — EXECUTING
 Plan: 1 of 6
 Status: Executing Phase 03
-Last activity: 2026-10-04 - Completed quick task 261004-g9c: Security-Fixes (Go-Module, npm audit fix, Security-Workflow)
+Last activity: 2026-12-05 - Completed quick task 261205-vmz: Security-Fixes (Go-Module, npm update)
 
 Progress: [███░░░░░░░] 33% (1/3 Phasen abgeschlossen — v1.0 Phase 1 shipped)
