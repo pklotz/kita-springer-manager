@@ -21,7 +21,7 @@ const (
 var ErrPasswordTooShort = errors.New("Passwort muss mindestens 8 Zeichen haben")
 
 // IsAuthConfigured reports whether a password hash is stored. While false, the
-// server runs in setup mode and the basic-auth middleware lets the setup
+// server runs in setup mode and the auth middleware lets the setup
 // endpoint through without credentials.
 func IsAuthConfigured(db *sql.DB) (bool, error) {
 	hash, err := getSetting(db, authPasswordHashKey)
@@ -96,7 +96,7 @@ func SetAuthCredentials(db *sql.DB, username, password string) error {
 }
 
 // GetDownloadToken returns the long-random URL-token used to authenticate
-// calendar/PDF subscriptions without basic-auth. Empty string if not yet
+// calendar/PDF subscriptions without a session. Empty string if not yet
 // configured (e.g. legacy DB before this feature).
 func GetDownloadToken(db *sql.DB) (string, error) {
 	return getSetting(db, authDownloadTokenKey)
@@ -137,7 +137,7 @@ func newDownloadToken() (string, error) {
 	return hex.EncodeToString(b), nil
 }
 
-// VerifyAuth returns true iff the supplied basic-auth credentials match the
+// VerifyAuth returns true iff the supplied credentials match the
 // stored hash. Username comparison uses constant time to avoid trivial
 // enumeration; bcrypt itself is constant-time on the secret.
 func VerifyAuth(db *sql.DB, username, password string) bool {

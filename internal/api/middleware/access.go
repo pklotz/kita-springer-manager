@@ -36,11 +36,6 @@ func AccessLog(next http.Handler) http.Handler {
 			"duration_ms", time.Since(start).Milliseconds(),
 			"remote", clientIP(r),
 		}
-		// Capture the basic-auth username if present — useful when the same
-		// app is later shared, and harmless for single-user.
-		if u, _, ok := r.BasicAuth(); ok {
-			attrs = append(attrs, "user", u)
-		}
 		// GET query-string aids debugging filter/range issues; POST/PUT bodies
 		// are deliberately NOT captured to avoid logging secrets/PII. The
 		// download-token is masked — it's a credential, not a debug aid.

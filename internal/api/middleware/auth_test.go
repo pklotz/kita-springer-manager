@@ -33,7 +33,7 @@ func do(t *testing.T, h *db.Holder, method, path string, mod func(*http.Request)
 		mod(req)
 	}
 	rec := httptest.NewRecorder()
-	BasicAuth(h)(ok).ServeHTTP(rec, req)
+	RequireAuth(h)(ok).ServeHTTP(rec, req)
 	return rec.Code
 }
 
@@ -71,15 +71,12 @@ func TestExpiredSession(t *testing.T) {
 	}
 }
 
-func TestBasicAuthFallbackAndPublic(t *testing.T) {
+func TestBasicAuthRejectedAndPublic(t *testing.T) {
 	h := newHolder(t, true)
+	// Even correct Basic Auth credentials must not authenticate any more.
 	basic := func(r *http.Request) { r.SetBasicAuth("admin", "geheimes-passwort") }
-	if c := do(t, h, "GET", "/api/settings", basic); c != 200 {
-		t.Fatalf("basic: %d", c)
-	}
-	bad := func(r *http.Request) { r.SetBasicAuth("admin", "falsch") }
-	if c := do(t, h, "GET", "/api/settings", bad); c != 401 {
-		t.Fatalf("bad basic: %d", c)
+	if c := do(t, h, "GET", "/api/settings", basic); c != 401 {
+		t.Fatalf("basic must be rejected: %d", c)
 	}
 	if c := do(t, h, "POST", "/api/auth/login", nil); c != 200 {
 		t.Fatalf("login public: %d", c)

@@ -27,7 +27,7 @@ func NewRouter(holder *db.Holder, tc *transit.Client, assets fs.FS) http.Handler
 		AllowCredentials: true,
 	}))
 	// Auth runs after CORS so OPTIONS preflights aren't challenged.
-	r.Use(apimw.BasicAuth(holder))
+	r.Use(apimw.RequireAuth(holder))
 
 	h := handlers.New(holder, tc)
 

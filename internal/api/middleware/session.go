@@ -34,7 +34,9 @@ func ClearSessionCookie(w http.ResponseWriter, r *http.Request) {
 	http.SetCookie(w, sessionCookie(r, "", -1))
 }
 
-// IsAuthenticated accepts a valid session cookie or valid Basic Auth.
+// IsAuthenticated reports whether the request carries a valid session cookie.
+// HTTP Basic Auth is deliberately NOT accepted: it would bypass session
+// expiry and server-side logout (ASVS V7).
 func IsAuthenticated(conn *sql.DB, r *http.Request) bool {
 	if c, err := r.Cookie(SessionCookieName); err == nil && c.Value != "" {
 		ok, err := store.ValidateSession(conn, c.Value, time.Now())
@@ -44,6 +46,5 @@ func IsAuthenticated(conn *sql.DB, r *http.Request) bool {
 			return true
 		}
 	}
-	user, pass, ok := r.BasicAuth()
-	return ok && store.VerifyAuth(conn, user, pass)
+	return false
 }

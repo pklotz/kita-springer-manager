@@ -26,7 +26,7 @@ func newAuthRouter(t *testing.T) (http.Handler, *db.Holder) {
 	}
 	h := New(holder, nil)
 	r := chi.NewRouter()
-	r.Use(apimw.BasicAuth(holder))
+	r.Use(apimw.RequireAuth(holder))
 	r.Route("/api", func(r chi.Router) {
 		r.Get("/auth/status", h.GetAuthStatus)
 		r.Get("/auth/reset", h.ResetApp)

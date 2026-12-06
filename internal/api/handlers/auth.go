@@ -94,7 +94,7 @@ func (h *Handler) GetAuthStatus(w http.ResponseWriter, r *http.Request) {
 
 // SetupAuth sets the initial credentials. Only callable while no password is
 // configured (the auth middleware lets it through in that state). After the
-// first successful call, this endpoint requires basic-auth like every other.
+// first successful call, this endpoint requires a session like every other.
 func (h *Handler) SetupAuth(w http.ResponseWriter, r *http.Request) {
 	configured, err := store.IsAuthConfigured(h.db())
 	if err != nil {
@@ -112,7 +112,7 @@ func (h *Handler) SetupAuth(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Once configured, this endpoint behaves like ChangePassword and requires
-	// the caller to authenticate via Basic Auth (already enforced by the
+	// the caller to authenticate via session cookie (already enforced by the
 	// middleware) and supply the current password as `username` field is
 	// ignored.
 	if configured {
@@ -151,7 +151,6 @@ func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, 200, map[string]string{"status": "ok"})
 }
-
 
 const resetHTMLHead = `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><title>App-Reset</title>
@@ -235,7 +234,7 @@ func (h *Handler) GetDownloadToken(w http.ResponseWriter, r *http.Request) {
 }
 
 // RegenerateDownloadToken rotates the token, invalidating any existing
-// subscriptions. Caller is already authenticated via Basic-Auth middleware.
+// subscriptions. Caller is already authenticated via the session middleware.
 func (h *Handler) RegenerateDownloadToken(w http.ResponseWriter, r *http.Request) {
 	tok, err := store.RegenerateDownloadToken(h.db())
 	if err != nil {
@@ -246,7 +245,7 @@ func (h *Handler) RegenerateDownloadToken(w http.ResponseWriter, r *http.Request
 }
 
 // ChangePassword updates the password. Caller is already authenticated by the
-// middleware (Basic Auth), but we still require old_password in the body to
+// middleware (session cookie), but we still require old_password in the body to
 // guard against an unattended browser re-using cached credentials.
 func (h *Handler) ChangePassword(w http.ResponseWriter, r *http.Request) {
 	var body struct {

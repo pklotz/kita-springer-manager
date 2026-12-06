@@ -133,7 +133,7 @@ var migrations = [][]string{
 	{
 		`DELETE FROM closures WHERE type='holiday'`,
 	},
-	// v10: HTTP Basic Auth credentials (single-user). Stored as keys in `settings`.
+	// v10: login credentials (single-user, bcrypt). Stored as keys in `settings`.
 	// The auth_password_hash is a bcrypt hash; an empty value means "not configured"
 	// and the server runs in setup mode (only /api/auth/setup is reachable).
 	{

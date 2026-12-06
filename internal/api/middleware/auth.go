@@ -11,7 +11,7 @@ import (
 )
 
 // downloadTokenPaths are GET endpoints that accept ?token=<download-token>
-// as an alternative to basic-auth so external clients (Apple Calendar,
+// as an alternative to the session cookie so external clients (Apple Calendar,
 // browsers without our login dialog) can subscribe/download.
 var downloadTokenPaths = map[string]bool{
 	"/api/calendar.ics":    true,
@@ -28,9 +28,9 @@ var publicAPIPaths = map[string]bool{
 	"/api/auth/reset":  true,
 }
 
-// BasicAuth (name kept for router stability) authenticates /api/* requests via
-// the HttpOnly session cookie (primary) or HTTP Basic Auth (fallback for
-// external clients). It gates only /api/* routes. The static SPA shell (index.html, JS,
+// RequireAuth authenticates /api/* requests via the HttpOnly session cookie.
+// HTTP Basic Auth is not accepted (no expiry, no server-side logout). It
+// gates only /api/* routes. The static SPA shell (index.html, JS,
 // CSS, sw.js, manifest, icons) is served without auth — the bundle alone has
 // no data; it bootstraps by calling /api/auth/status and rendering either
 // the login or the setup screen. Protecting the static shell also prevented
@@ -38,10 +38,9 @@ var publicAPIPaths = map[string]bool{
 // background update fetch had no credentials.
 //
 // On failure we return a plain 401 WITHOUT a WWW-Authenticate header — the
-// SPA renders its own login dialog. External clients (iOS Calendar) embed
-// credentials in the URL or use the download token, so they don't need a
-// challenge either.
-func BasicAuth(holder *db.Holder) func(http.Handler) http.Handler {
+// SPA renders its own login dialog. External clients (iOS Calendar) use the
+// download token, so they don't need a challenge either.
+func RequireAuth(holder *db.Holder) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			path := r.URL.Path
