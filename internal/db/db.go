@@ -161,6 +161,16 @@ var migrations = [][]string{
 		 WHERE actual_break_start != '' AND actual_break_end != ''
 		   AND actual_break_end > actual_break_start`,
 	},
+	// v13: server-side sessions (token_hash = SHA-256 hex, never the raw token).
+	// Timestamps are Unix seconds.
+	{
+		`CREATE TABLE IF NOT EXISTS sessions (
+		    token_hash TEXT PRIMARY KEY,
+		    created_at INTEGER NOT NULL,
+		    last_seen  INTEGER NOT NULL
+		)`,
+		`CREATE INDEX IF NOT EXISTS idx_sessions_last_seen ON sessions(last_seen)`,
+	},
 }
 
 func Open(path string) (*sql.DB, error) {
