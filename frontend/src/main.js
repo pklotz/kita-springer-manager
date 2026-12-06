@@ -3,7 +3,7 @@ import { createPinia } from 'pinia'
 import router from './router'
 import App from './App.vue'
 import SetupView from './views/SetupView.vue'
-import { authApi } from './api'
+import { authApi, loggedIn } from './api'
 import './style.css'
 
 // Bumped whenever a backend or SW change makes old caches incompatible.
@@ -44,6 +44,7 @@ async function bootstrap() {
   try {
     const status = await authApi.status()
     configured = !!status.configured
+    loggedIn.value = !!status.authenticated
   } catch {
     // If /api/auth/status itself fails (network etc.) fall through to the
     // normal app — better to show stale UI than a broken setup screen.

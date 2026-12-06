@@ -52,7 +52,7 @@ const submit = async () => {
   busy.value = true
   try {
     await authApi.setup(password.value)
-    // Re-load: the next request requires auth, the browser will prompt.
+    // Server set the session cookie; reload lands logged in.
     window.location.reload()
   } catch (e) {
     error.value = e.response?.data?.error || 'Einrichtung fehlgeschlagen'

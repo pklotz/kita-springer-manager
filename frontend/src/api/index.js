@@ -4,35 +4,16 @@ import { showToast } from '../toast'
 
 const api = axios.create({ baseURL: '/api' })
 
-// Auth credentials are kept as a base64-encoded "admin:password" token in
-// localStorage. We use localStorage (not sessionStorage) so reopening the tab
-// or restoring after a reboot doesn't force a re-login — single-user app on
-// a personal device, the convenience is worth the marginal extra exposure.
-// Logout explicitly clears the value.
-const TOKEN_KEY = 'auth_token'
+// Auth runs over the HttpOnly session cookie "kita_session" which the browser
+// sends automatically (same-origin). JavaScript never sees any credentials.
+// Purge the legacy Basic-Auth token that older versions kept in localStorage.
+try { localStorage.removeItem('auth_token') } catch { /* ignore */ }
 
-// Reactive login state. App.vue watches this to swap between LoginView and
-// the main UI without a page reload — so an expired-session 401 from the
-// server can switch us to the login screen instantly.
-export const loggedIn = ref(!!localStorage.getItem(TOKEN_KEY))
-
-const restoredToken = localStorage.getItem(TOKEN_KEY)
-if (restoredToken) {
-  api.defaults.headers.common['Authorization'] = 'Basic ' + restoredToken
-}
-
-function setToken(password) {
-  const token = btoa('admin:' + password)
-  localStorage.setItem(TOKEN_KEY, token)
-  api.defaults.headers.common['Authorization'] = 'Basic ' + token
-  loggedIn.value = true
-}
-
-function clearToken() {
-  localStorage.removeItem(TOKEN_KEY)
-  delete api.defaults.headers.common['Authorization']
-  loggedIn.value = false
-}
+// Reactive login state. Set from /auth/status.authenticated at bootstrap (see
+// main.js). App.vue watches this to swap between LoginView and the main UI
+// without a page reload — so an expired-session 401 can switch us to the
+// login screen instantly.
+export const loggedIn = ref(false)
 
 let lastAuthToastAt = 0
 
@@ -43,11 +24,11 @@ api.interceptors.response.use(
       const url = err.config?.url || ''
       const isAuthCall = url.includes('/auth/')
       if (!isAuthCall) {
-        // Stored token no longer valid — flip reactive auth state so the App
+        // Session no longer valid — flip reactive auth state so the App
         // swaps to LoginView immediately. No page reload, no setTimeout, so
         // in-flight components don't have time to render error UI.
         const wasLoggedIn = loggedIn.value
-        clearToken()
+        loggedIn.value = false
         if (wasLoggedIn) {
           const now = Date.now()
           if (now - lastAuthToastAt > 3000) {
@@ -127,42 +108,35 @@ export const transitApi = {
 
 export const authApi = {
   status: () => api.get('/auth/status').then(r => r.data),
+  // Server sets the session cookie on successful setup.
   setup: async (password) => {
     const r = await api.post('/auth/setup', { password })
-    // We just defined the password — cache it so the user lands directly in
-    // the app after the post-setup reload.
-    setToken(password)
+    loggedIn.value = true
     return r.data
   },
-  // Validates the password by issuing one request with the candidate token,
-  // bypassing the stored token. On success persist; on 401 throw a friendly
-  // error without falling into the global 401 handler.
+  // Server verifies the password and sets the session cookie. On 401 throw a
+  // friendly error.
   login: async (password) => {
-    const token = btoa('admin:' + password)
     try {
-      await api.get('/settings', {
-        headers: { Authorization: 'Basic ' + token },
-      })
+      await api.post('/auth/login', { password })
     } catch (e) {
       if (e.response?.status === 401) {
         throw new Error('Falsches Passwort')
       }
       throw e
     }
-    setToken(password)
+    loggedIn.value = true
   },
+  // Server invalidates all sessions and issues a fresh cookie for this caller.
   changePassword: async (oldPassword, newPassword) => {
     await api.put('/auth/password', {
       old_password: oldPassword,
       new_password: newPassword,
     })
-    // Server now expects the new password — refresh our cached token so the
-    // next request doesn't 401.
-    setToken(newPassword)
   },
   logout: async () => {
     try { await api.post('/auth/logout') } catch { /* ignore */ }
-    clearToken()
+    loggedIn.value = false
     window.location.replace('/')
   },
   getDownloadToken: () => api.get('/auth/download-token').then(r => r.data.token),
@@ -170,7 +144,7 @@ export const authApi = {
 }
 
 // Blob helpers — needed because <a href> downloads can't carry our
-// JS-managed Authorization header. Each helper fetches the file with auth,
+// session cookie (sent automatically). Each helper fetches the file with auth,
 // then triggers a client-side download.
 async function blobDownload(url, filename, params) {
   const r = await api.get(url, { params, responseType: 'blob' })
@@ -192,7 +166,7 @@ export const downloadsApi = {
 }
 
 // Full DB backup/restore. Restore wipes the password on the server side;
-// caller MUST clear the local token and reload right after.
+// caller MUST log out and reload right after (server wipes password and sessions).
 export const backupApi = {
   download: () => {
     const today = new Date().toISOString().slice(0, 10)

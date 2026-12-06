@@ -178,7 +178,7 @@ const importBackup = async () => {
   backup.value.error = ''
   try {
     await backupApi.restore(backup.value.file)
-    // Server has wiped the password — our cached token is now invalid. Force a
+    // Server has wiped the password and all sessions. Force a
     // logout + reload so the user lands on the setup screen.
     await authApi.logout()
   } catch (e) {

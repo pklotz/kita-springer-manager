@@ -39,7 +39,7 @@ const submit = async () => {
   error.value = ''
   try {
     await authApi.login(password.value)
-    // setToken flips the reactive loggedIn flag — App.vue swaps to the main
+    // authApi.login sets the reactive loggedIn flag — App.vue swaps to the main
     // UI without a page reload.
   } catch (e) {
     error.value = e.message || 'Anmeldung fehlgeschlagen'
