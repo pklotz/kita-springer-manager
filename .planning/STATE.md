@@ -58,14 +58,15 @@ Phase 2 abgeschlossen (5/5 Plans). Phase 3: CONTEXT.md und UI-SPEC.md liegen vor
 | 7 | Go auf 1.27.1 (go.mod, Dockerfile, CI) | 2026-10-04 | 5202c7f | — |
 | 261205-vmz | Security: Go-Module (excelize, x/net, x/crypto, chi) + npm update (Lauf 46479428773) | 2026-12-05 | 6424191 | [261205-vmz-security-go-module-npm-update-lauf-46479](./quick/261205-vmz-security-go-module-npm-update-lauf-46479/) |
 | 261206-rvp | Security: serverseitige Sessions (HttpOnly-Cookie) statt Basic-Auth-Token in localStorage (ASVS V7) | 2026-12-06 | 88e2010 | [261206-rvp-security-serverseitige-sessions-statt-ba](./quick/261206-rvp-security-serverseitige-sessions-statt-ba/) |
+| 261206-sa4 | Security: Basic-Auth-Fallback entfernt, API nur noch per Session-Cookie | 2026-12-06 | 2d8a677 | [261206-sa4-security-basic-auth-fallback-entfernen-a](./quick/261206-sa4-security-basic-auth-fallback-entfernen-a/) |
 
-Last activity: 2026-12-06 - Completed quick task 261206-rvp: Serverseitige Sessions statt Basic-Auth-Token (ASVS V7)
+Last activity: 2026-12-06 - Completed quick task 261206-sa4: Basic-Auth-Fallback entfernt
 
 ## Current Position
 
 Phase: 03 (Auswertung — Charts, Tabelle & Export) — EXECUTING
 Plan: 1 of 6
 Status: Executing Phase 03
-Last activity: 2026-12-06 - Completed quick task 261206-rvp: Serverseitige Sessions statt Basic-Auth-Token (ASVS V7)
+Last activity: 2026-12-06 - Completed quick task 261206-sa4: Basic-Auth-Fallback entfernt
 
 Progress: [███░░░░░░░] 33% (1/3 Phasen abgeschlossen — v1.0 Phase 1 shipped)
