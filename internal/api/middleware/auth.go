@@ -23,11 +23,14 @@ var downloadTokenPaths = map[string]bool{
 // state (reset, logout).
 var publicAPIPaths = map[string]bool{
 	"/api/auth/status": true,
+	"/api/auth/login":  true,
 	"/api/auth/logout": true,
 	"/api/auth/reset":  true,
 }
 
-// BasicAuth gates only /api/* routes. The static SPA shell (index.html, JS,
+// BasicAuth (name kept for router stability) authenticates /api/* requests via
+// the HttpOnly session cookie (primary) or HTTP Basic Auth (fallback for
+// external clients). It gates only /api/* routes. The static SPA shell (index.html, JS,
 // CSS, sw.js, manifest, icons) is served without auth — the bundle alone has
 // no data; it bootstraps by calling /api/auth/status and rendering either
 // the login or the setup screen. Protecting the static shell also prevented
@@ -77,8 +80,7 @@ func BasicAuth(holder *db.Holder) func(http.Handler) http.Handler {
 				}
 			}
 
-			user, pass, ok := r.BasicAuth()
-			if !ok || !store.VerifyAuth(conn, user, pass) {
+			if !IsAuthenticated(conn, r) {
 				http.Error(w, "Unauthorized", http.StatusUnauthorized)
 				return
 			}

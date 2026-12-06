@@ -9,8 +9,10 @@ import (
 	"path/filepath"
 	"time"
 
+	apimw "github.com/pak/kita-springer-manager/internal/api/middleware"
 	"github.com/pak/kita-springer-manager/internal/audit"
 	"github.com/pak/kita-springer-manager/internal/db"
+	"github.com/pak/kita-springer-manager/internal/store"
 )
 
 // maxRestoreUploadBytes caps the upload size at 50 MiB. The DB is just KV
@@ -150,6 +152,12 @@ func (h *Handler) RestoreBackup(w http.ResponseWriter, r *http.Request) {
 		// should set a new password manually before exposing the instance.
 		audit.L().Error("backup.restore.password_reset", "err", err.Error())
 	}
+
+	// Backups may carry session rows; drop them all and clear the caller's cookie.
+	if err := store.DeleteAllSessions(h.db()); err != nil {
+		audit.L().Error("backup.restore.sessions_reset", "err", err.Error())
+	}
+	apimw.ClearSessionCookie(w, r)
 
 	audit.L().Info("backup.restore", "filename", header.Filename, "size_bytes", header.Size)
 	writeJSON(w, 200, map[string]string{

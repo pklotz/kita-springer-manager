@@ -39,16 +39,16 @@ func SecurityHeaders(next http.Handler) http.Handler {
 				"base-uri 'none'; "+
 				"form-action 'self'; "+
 				"upgrade-insecure-requests")
-		if isHTTPS(r) {
+		if IsHTTPS(r) {
 			h.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 		}
 		next.ServeHTTP(w, r)
 	})
 }
 
-// isHTTPS reports whether the request reached the server over TLS, either
+// IsHTTPS reports whether the request reached the server over TLS, either
 // directly or via a reverse proxy that set X-Forwarded-Proto.
-func isHTTPS(r *http.Request) bool {
+func IsHTTPS(r *http.Request) bool {
 	if r.TLS != nil {
 		return true
 	}

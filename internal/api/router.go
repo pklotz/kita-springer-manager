@@ -36,6 +36,7 @@ func NewRouter(holder *db.Holder, tc *transit.Client, assets fs.FS) http.Handler
 		r.Get("/auth/status", h.GetAuthStatus)
 		r.Get("/auth/reset", h.ResetApp)
 		r.Post("/auth/setup", h.SetupAuth)
+		r.Post("/auth/login", h.Login)
 		r.Post("/auth/logout", h.Logout)
 		r.Put("/auth/password", h.ChangePassword)
 		r.Get("/auth/download-token", h.GetDownloadToken)

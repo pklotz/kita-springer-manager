@@ -1,11 +1,74 @@
 package handlers
 
 import (
+	"crypto/sha256"
+	"encoding/base64"
 	"errors"
 	"net/http"
+	"time"
 
+	apimw "github.com/pak/kita-springer-manager/internal/api/middleware"
+	"github.com/pak/kita-springer-manager/internal/audit"
 	"github.com/pak/kita-springer-manager/internal/store"
 )
+
+// loginFailureDelay slows down password guessing (no rate limiter exists).
+// Tests set it to 0.
+var loginFailureDelay = 500 * time.Millisecond
+
+// issueSession creates a server-side session and sets the cookie.
+func (h *Handler) issueSession(w http.ResponseWriter, r *http.Request) error {
+	tok, err := store.CreateSession(h.db(), time.Now())
+	if err != nil {
+		return err
+	}
+	apimw.SetSessionCookie(w, r, tok)
+	return nil
+}
+
+// Login verifies the password and issues a session cookie.
+func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Username string `json:"username"`
+		Password string `json:"password"`
+	}
+	if err := decodeJSON(r, &body); err != nil {
+		writeError(w, 400, "Ungültige Anfrage")
+		return
+	}
+	configured, err := store.IsAuthConfigured(h.db())
+	if err != nil {
+		writeError(w, 500, "Server-Fehler")
+		return
+	}
+	if !configured {
+		writeError(w, 409, "Noch nicht eingerichtet")
+		return
+	}
+	user := body.Username
+	if user == "" {
+		if user, err = store.GetAuthUsername(h.db()); err != nil {
+			writeError(w, 500, "Server-Fehler")
+			return
+		}
+	}
+	if _, err := store.PurgeExpiredSessions(h.db(), time.Now()); err != nil {
+		audit.L().Warn("auth.session.purge", "err", err.Error())
+	}
+	if !store.VerifyAuth(h.db(), user, body.Password) {
+		audit.L().Warn("auth.login.failed", "remote", r.RemoteAddr)
+		time.Sleep(loginFailureDelay)
+		writeError(w, 401, "Benutzername oder Passwort falsch")
+		return
+	}
+	if err := h.issueSession(w, r); err != nil {
+		serverError(w, err)
+		return
+	}
+	audit.L().Info("auth.login.success", "remote", r.RemoteAddr)
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, 200, map[string]string{"status": "ok"})
+}
 
 // GetAuthStatus reports whether a password has been set yet. Used by the
 // frontend on bootstrap to decide between the setup screen and the app.
@@ -23,8 +86,9 @@ func (h *Handler) GetAuthStatus(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	writeJSON(w, 200, map[string]any{
-		"configured": configured,
-		"username":   username,
+		"configured":    configured,
+		"username":      username,
+		"authenticated": configured && apimw.IsAuthenticated(h.db(), r),
 	})
 }
 
@@ -64,30 +128,32 @@ func (h *Handler) SetupAuth(w http.ResponseWriter, r *http.Request) {
 		serverError(w, err)
 		return
 	}
+	if err := store.DeleteAllSessions(h.db()); err != nil {
+		serverError(w, err)
+		return
+	}
+	if err := h.issueSession(w, r); err != nil {
+		serverError(w, err)
+		return
+	}
 	writeJSON(w, 200, map[string]string{"status": "ok"})
 }
 
-// Logout is a no-op on the server (Basic Auth is stateless) — the frontend
-// just clears its localStorage token and reloads. This endpoint exists so a
-// logout action shows up in the audit log.
+// Logout deletes the server-side session and clears the cookie.
 func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
+	if c, err := r.Cookie(apimw.SessionCookieName); err == nil {
+		if err := store.DeleteSession(h.db(), c.Value); err != nil {
+			audit.L().Warn("auth.logout.delete", "err", err.Error())
+		}
+	}
+	apimw.ClearSessionCookie(w, r)
+	audit.L().Info("auth.logout")
 	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, 200, map[string]string{"status": "ok"})
 }
 
-// ResetApp is the manual escape hatch for clients stuck on a stale Service
-// Worker / cached bundle. The Clear-Site-Data response header tells modern
-// browsers to wipe all caches, all stored data, and unregister all SWs for
-// this origin. A small JS payload also runs the unregister manually as a
-// fallback for browsers with patchy Clear-Site-Data support (Safari).
-//
-// No auth required — the whole point is to be reachable when the user is
-// unable to even render the login screen because of a stuck SW.
-func (h *Handler) ResetApp(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Clear-Site-Data", `"cache", "storage"`)
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_, _ = w.Write([]byte(`<!doctype html>
+
+const resetHTMLHead = `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><title>App-Reset</title>
 <style>body{font-family:system-ui,sans-serif;max-width:480px;margin:4rem auto;padding:0 1rem;color:#374151}
 h1{font-size:1.25rem}.ok{color:#059669}</style></head>
@@ -95,7 +161,11 @@ h1{font-size:1.25rem}.ok{color:#059669}</style></head>
 <h1>App-Reset</h1>
 <p id="msg">Lösche Cache und Service Worker…</p>
 <script>
-(async () => {
+`
+
+// resetScript is the exact inline script body; its sha256 is whitelisted in
+// the per-response CSP of ResetApp.
+const resetScript = `(async () => {
   try {
     if ('serviceWorker' in navigator) {
       const regs = await navigator.serviceWorker.getRegistrations()
@@ -115,8 +185,32 @@ h1{font-size:1.25rem}.ok{color:#059669}</style></head>
       'Reset fehlgeschlagen: ' + e + ' — bitte Browser-Daten manuell löschen.'
   }
 })()
-</script>
-</body></html>`))
+`
+
+const resetHTMLTail = `</script>
+</body></html>`
+
+var resetScriptCSP = func() string {
+	sum := sha256.Sum256([]byte(resetScript))
+	return "default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-" +
+		base64.StdEncoding.EncodeToString(sum[:]) +
+		"'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+}()
+
+// ResetApp is the manual escape hatch for clients stuck on a stale Service
+// Worker / cached bundle. The Clear-Site-Data response header tells modern
+// browsers to wipe all caches, all stored data, and unregister all SWs for
+// this origin. A small JS payload also runs the unregister manually as a
+// fallback for browsers with patchy Clear-Site-Data support (Safari).
+//
+// No auth required — the whole point is to be reachable when the user is
+// unable to even render the login screen because of a stuck SW.
+func (h *Handler) ResetApp(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Clear-Site-Data", `"cache", "cookies", "storage"`)
+	w.Header().Set("Content-Security-Policy", resetScriptCSP)
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_, _ = w.Write([]byte(resetHTMLHead + resetScript + resetHTMLTail))
 }
 
 // GetDownloadToken returns the current ?token=... value for subscription URLs
@@ -182,5 +276,15 @@ func (h *Handler) ChangePassword(w http.ResponseWriter, r *http.Request) {
 		serverError(w, err)
 		return
 	}
+	// Invalidate every session, then keep the caller logged in with a new one.
+	if err := store.DeleteAllSessions(h.db()); err != nil {
+		serverError(w, err)
+		return
+	}
+	if err := h.issueSession(w, r); err != nil {
+		serverError(w, err)
+		return
+	}
+	audit.L().Info("auth.password.changed")
 	writeJSON(w, 200, map[string]string{"status": "ok"})
 }
