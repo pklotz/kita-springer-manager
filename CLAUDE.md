@@ -110,8 +110,8 @@ Dieses Planungsprojekt fokussiert auf eine gezielte Verbesserung der Pausen-Erfa
 ## Frontend conventions
 ### API layer (`frontend/src/api/index.js`)
 - Single axios instance with base URL `/api`
-- Auth token stored as `Basic base64(admin:password)` in `localStorage` under key `auth_token`
-- Auth interceptor: 401 on non-auth routes → clear token + set `loggedIn.value = false` (no reload)
+- Auth via HttpOnly session cookie `kita_session` (set by `POST /api/auth/login`); no credentials in `localStorage` (legacy `auth_token` is purged on startup)
+- Auth interceptor: 401 on non-auth routes → set `loggedIn.value = false` (no reload)
 - Error interceptor: all errors → `showToast(msg, 'error')` for user visibility
 - Domain API objects follow pattern: `providersApi.list()`, `kitasApi.create(data)`, etc.
 ### Component patterns
@@ -133,7 +133,7 @@ Dieses Planungsprojekt fokussiert auf eine gezielte Verbesserung der Pausen-Erfa
 - `style.css` only contains `@tailwind` directives + minimal global overrides
 - Theme color: `#2563eb` (blue-600 in Tailwind)
 ## Security practices
-- HTTP Basic Auth without `WWW-Authenticate` header (SPA renders its own login)
+- Server-side sessions (`sessions` table stores only SHA-256 of the token; 8 h idle / 30 d absolute timeout; logout, password change and restore invalidate server-side). HTTP Basic Auth is NOT accepted. 401 without `WWW-Authenticate` (SPA renders its own login)
 - CSP: `script-src 'self'` (no inline scripts, no eval); `style-src 'unsafe-inline'` required for Vue `:style` bindings
 - `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`
 - HSTS only emitted when request arrived over TLS
@@ -155,7 +155,7 @@ Dieses Planungsprojekt fokussiert auf eine gezielte Verbesserung der Pausen-Erfa
 ## Layers
 ### 1. HTTP layer — `internal/api/`
 - **`router.go`** — wires middleware stack and all routes
-- **`middleware/`** — `AccessLog`, `BasicAuth`, `SecurityHeaders`, `MaxBodyBytes`
+- **`middleware/`** — `AccessLog`, `RequireAuth` (session cookie), `SecurityHeaders`, `MaxBodyBytes`
 - **`handlers/`** — one file per domain (assignments, kitas, providers, etc.)
 ### 2. Store layer — `internal/store/`
 ### 3. Model layer — `internal/models/`
@@ -170,7 +170,7 @@ Dieses Planungsprojekt fokussiert auf eine gezielte Verbesserung der Pausen-Erfa
 | `internal/validate` | Input validation primitives (German error strings) |
 | `internal/seeds` | Holiday seeding via `rickar/cal` |
 ### 5. Frontend — `frontend/src/`
-- **`api/index.js`** — single axios instance with auth interceptor (Basic Auth from localStorage), toast-on-error interceptor
+- **`api/index.js`** — single axios instance with 401 interceptor (session cookie, no stored credentials), toast-on-error interceptor
 - **`views/`** — page components (one per route)
 - **`components/`** — reusable UI (forms, calendar grid, panels)
 - **`router/index.js`** — client-side routing (History API)

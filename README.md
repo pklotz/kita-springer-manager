@@ -224,18 +224,23 @@ KITA_INITIAL_PASSWORD='ein-langes-passwort' ADDR=127.0.0.1:9092 ./bin/kita-sprin
 
 ## Authentifizierung & Internet-Betrieb
 
-Die App nutzt **HTTP Basic Auth** (single-user). Das Passwort wird mit `bcrypt`
-gehasht und im `settings`-KV der SQLite-DB abgelegt.
+Die App nutzt **serverseitige Sessions** (single-user). Das Passwort wird mit
+`bcrypt` gehasht und im `settings`-KV der SQLite-DB abgelegt. Nach dem Login
+setzt der Server ein `HttpOnly`-Cookie (`SameSite=Strict`, `Secure` bei HTTPS);
+in der DB liegt nur der SHA-256-Hash des Session-Tokens. Sessions laufen nach
+8 h Inaktivität bzw. spätestens nach 30 Tagen ab. Logout, Passwortänderung und
+Backup-Restore beenden die Session(s) serverseitig. HTTP Basic Auth wird nicht
+akzeptiert; Kalender-Abos und PDF-Export nutzen den separaten Download-Token.
 
 - **Erster Start:** Es ist noch kein Passwort gesetzt. Die UI zeigt automatisch
   ein Setup-Formular. Alternativ: `KITA_INITIAL_PASSWORD` als Env-Variable
   vorgeben (Headless-/Container-Setups).
-- **Folgestart:** Der Browser fragt nach Benutzer und Passwort (Basic-Auth-Dialog).
+- **Folgestart:** Die UI zeigt den Login-Dialog, solange keine gültige Session besteht.
 - **Passwort ändern:** Über *Einstellungen → Passwort ändern* in der UI.
 
 ### Pflicht: HTTPS-Reverse-Proxy
 
-Basic-Auth-Credentials gehen bei jeder Anfrage als Klartext-Header über die
+Passwort (beim Login) und Session-Cookie gehen ohne TLS im Klartext über die
 Leitung. Die App **muss** im Internet hinter einem TLS-terminierenden Reverse
 Proxy laufen (Caddy, nginx, Traefik, …). Der Default-Bind ist `127.0.0.1:9092`
 — der Proxy verbindet sich lokal.
