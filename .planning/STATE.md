@@ -5,10 +5,10 @@ milestone_name: Auswertung
 current_phase: 03
 current_phase_name: Auswertung — Charts, Tabelle & Export
 status: executing
-last_updated: "2026-10-04T09:47:42.288Z"
-last_activity: 2026-10-04
+last_updated: "2026-12-09T19:32:54.848Z"
+last_activity: 2026-12-09
 last_activity_desc: "Completed quick task 260828-pt3: Reload-Button im Kalender"
-state_head: 5202c7f881c3544f271197e386e24fc8cb307f13
+state_head: 9cbbca234d479291942f264075e1b9fbba91d819
 progress:
   total_phases: 2
   completed_phases: 1
@@ -60,6 +60,7 @@ Phase 2 abgeschlossen (5/5 Plans). Phase 3: CONTEXT.md und UI-SPEC.md liegen vor
 | 261206-rvp | Security: serverseitige Sessions (HttpOnly-Cookie) statt Basic-Auth-Token in localStorage (ASVS V7) | 2026-12-06 | 88e2010 | [261206-rvp-security-serverseitige-sessions-statt-ba](./quick/261206-rvp-security-serverseitige-sessions-statt-ba/) |
 | 261206-sa4 | Security: Basic-Auth-Fallback entfernt, API nur noch per Session-Cookie | 2026-12-06 | 2d8a677 | [261206-sa4-security-basic-auth-fallback-entfernen-a](./quick/261206-sa4-security-basic-auth-fallback-entfernen-a/) |
 | 261209-s6s | ÖV-Fanout-Fehler ins Audit-Log und echten Fehler melden | 2026-12-09 | 1bf0b6b | [261209-s6s-oev-fanout-fehler-ins-audit-log-und-echt](./quick/261209-s6s-oev-fanout-fehler-ins-audit-log-und-echt/) |
+| 12 | ÖV: categoryCode als String oder Zahl akzeptieren (opendata.ch API-Änderung) | 2026-12-09 | 9cbbca2 | — |
 
 Last activity: 2026-12-09 - Completed quick task 261209-s6s: ÖV-Fanout-Fehler ins Audit-Log und echten Fehler melden
 
