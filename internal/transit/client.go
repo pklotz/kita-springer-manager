@@ -78,12 +78,35 @@ type Section struct {
 }
 
 type Journey struct {
-	Name         string `json:"name"`
-	Category     string `json:"category"`
-	CategoryCode string `json:"categoryCode,omitempty"`
-	Number       string `json:"number"`
-	Operator     string `json:"operator,omitempty"`
-	To           string `json:"to,omitempty"`
+	Name         string     `json:"name"`
+	Category     string     `json:"category"`
+	CategoryCode FlexString `json:"categoryCode,omitempty"`
+	Number       FlexString `json:"number"`
+	Operator     string     `json:"operator,omitempty"`
+	To           string     `json:"to,omitempty"`
+}
+
+// FlexString decodes a JSON string, number or null into a string. opendata.ch
+// switched journey.categoryCode from string to number (Dec 2026), which broke
+// decoding of the whole connections response; accept both to stay robust.
+type FlexString string
+
+func (f *FlexString) UnmarshalJSON(b []byte) error {
+	if string(b) == "null" {
+		*f = ""
+		return nil
+	}
+	var s string
+	if err := json.Unmarshal(b, &s); err == nil {
+		*f = FlexString(s)
+		return nil
+	}
+	var n json.Number
+	if err := json.Unmarshal(b, &n); err != nil {
+		return fmt.Errorf("expected string or number, got %s", string(b))
+	}
+	*f = FlexString(n.String())
+	return nil
 }
 
 type Walk struct {

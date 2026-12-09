@@ -1,6 +1,7 @@
 package transit
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -64,5 +65,23 @@ func TestClientSearchStopsStatus(t *testing.T) {
 	_, err := NewClientWithBaseURL(srv.URL).SearchStops("bern")
 	if err == nil || !strings.Contains(err.Error(), "503") || !strings.Contains(err.Error(), "maintenance") {
 		t.Fatalf("unexpected err: %v", err)
+	}
+}
+
+func TestJourneyFlexStringDecode(t *testing.T) {
+	cases := map[string]string{
+		`{"categoryCode":5,"number":"2"}`:     "5|2",
+		`{"categoryCode":"5","number":12}`:    "5|12",
+		`{"categoryCode":null,"number":null}`: "|",
+		`{}`:                                  "|",
+	}
+	for in, want := range cases {
+		var j Journey
+		if err := json.Unmarshal([]byte(in), &j); err != nil {
+			t.Fatalf("%s: %v", in, err)
+		}
+		if got := string(j.CategoryCode) + "|" + string(j.Number); got != want {
+			t.Errorf("%s: got %q, want %q", in, got, want)
+		}
 	}
 }
