@@ -59,8 +59,9 @@ Phase 2 abgeschlossen (5/5 Plans). Phase 3: CONTEXT.md und UI-SPEC.md liegen vor
 | 261205-vmz | Security: Go-Module (excelize, x/net, x/crypto, chi) + npm update (Lauf 46479428773) | 2026-12-05 | 6424191 | [261205-vmz-security-go-module-npm-update-lauf-46479](./quick/261205-vmz-security-go-module-npm-update-lauf-46479/) |
 | 261206-rvp | Security: serverseitige Sessions (HttpOnly-Cookie) statt Basic-Auth-Token in localStorage (ASVS V7) | 2026-12-06 | 88e2010 | [261206-rvp-security-serverseitige-sessions-statt-ba](./quick/261206-rvp-security-serverseitige-sessions-statt-ba/) |
 | 261206-sa4 | Security: Basic-Auth-Fallback entfernt, API nur noch per Session-Cookie | 2026-12-06 | 2d8a677 | [261206-sa4-security-basic-auth-fallback-entfernen-a](./quick/261206-sa4-security-basic-auth-fallback-entfernen-a/) |
+| 261209-s6s | ÖV-Fanout-Fehler ins Audit-Log und echten Fehler melden | 2026-12-09 | 1bf0b6b | [261209-s6s-oev-fanout-fehler-ins-audit-log-und-echt](./quick/261209-s6s-oev-fanout-fehler-ins-audit-log-und-echt/) |
 
-Last activity: 2026-12-06 - Completed quick task 261206-sa4: Basic-Auth-Fallback entfernt
+Last activity: 2026-12-09 - Completed quick task 261209-s6s: ÖV-Fanout-Fehler ins Audit-Log und echten Fehler melden
 
 ## Current Position
 
