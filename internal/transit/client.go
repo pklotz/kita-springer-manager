@@ -3,21 +3,40 @@ package transit
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"math"
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 )
 
-const baseURL = "https://transport.opendata.ch/v1"
+const defaultBaseURL = "https://transport.opendata.ch/v1"
 
 type Client struct {
-	http *http.Client
+	http    *http.Client
+	baseURL string
 }
 
 func NewClient() *Client {
-	return &Client{http: &http.Client{Timeout: 10 * time.Second}}
+	return &Client{http: &http.Client{Timeout: 10 * time.Second}, baseURL: defaultBaseURL}
+}
+
+// NewClientWithBaseURL creates a client against an alternate opendata endpoint
+// (used for tests).
+func NewClientWithBaseURL(baseURL string) *Client {
+	return &Client{http: &http.Client{Timeout: 10 * time.Second}, baseURL: baseURL}
+}
+
+// statusError builds an error for a non-200 response including a bounded body snippet.
+func statusError(prefix string, resp *http.Response) error {
+	b, _ := io.ReadAll(io.LimitReader(resp.Body, 200))
+	snippet := strings.TrimSpace(string(b))
+	if snippet == "" {
+		return fmt.Errorf("%s returned %d", prefix, resp.StatusCode)
+	}
+	return fmt.Errorf("%s returned %d: %s", prefix, resp.StatusCode, snippet)
 }
 
 type ConnectionsResponse struct {
@@ -94,18 +113,21 @@ func (c *Client) GetConnections(from, to, date, timeStr string, limit int, isArr
 	for _, t := range transportations {
 		params.Add("transportations", t)
 	}
-	resp, err := c.http.Get(baseURL + "/connections?" + params.Encode())
+	resp, err := c.http.Get(c.baseURL + "/connections?" + params.Encode())
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("transit connections: %w", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("transit API returned %d", resp.StatusCode)
+		return nil, statusError("transit API", resp)
 	}
 
 	var result ConnectionsResponse
-	return &result, json.NewDecoder(resp.Body).Decode(&result)
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return nil, fmt.Errorf("transit connections decode: %w", err)
+	}
+	return &result, nil
 }
 
 // HaversineMeters returns the great-circle distance between two WGS84 points.
@@ -148,11 +170,11 @@ func (c *Client) Geocode(address string) (lat, lng float64, err error) {
 
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return 0, 0, err
+		return 0, 0, fmt.Errorf("nominatim geocode: %w", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return 0, 0, fmt.Errorf("nominatim returned %d", resp.StatusCode)
+		return 0, 0, statusError("nominatim", resp)
 	}
 
 	var hits []struct {
@@ -175,14 +197,14 @@ func (c *Client) SearchStops(query string) (*StationsResponse, error) {
 		"query": {query},
 		"type":  {"station"},
 	}
-	resp, err := c.http.Get(baseURL + "/locations?" + params.Encode())
+	resp, err := c.http.Get(c.baseURL + "/locations?" + params.Encode())
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("transit locations: %w", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("transit API returned %d", resp.StatusCode)
+		return nil, statusError("transit API", resp)
 	}
 
 	var result StationsResponse
@@ -197,13 +219,13 @@ func (c *Client) StopsNear(lat, lng float64) (*StationsResponse, error) {
 		"y":    {strconv.FormatFloat(lng, 'f', 6, 64)},
 		"type": {"station"},
 	}
-	resp, err := c.http.Get(baseURL + "/locations?" + params.Encode())
+	resp, err := c.http.Get(c.baseURL + "/locations?" + params.Encode())
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("transit stops near: %w", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("transit API returned %d", resp.StatusCode)
+		return nil, statusError("transit API", resp)
 	}
 	var result StationsResponse
 	return &result, json.NewDecoder(resp.Body).Decode(&result)

@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/pak/kita-springer-manager/internal/audit"
 	"github.com/pak/kita-springer-manager/internal/store"
 	"github.com/pak/kita-springer-manager/internal/transit"
 )
@@ -95,8 +96,12 @@ func (h *Handler) GetConnections(w http.ResponseWriter, r *http.Request) {
 	}
 
 	settings, _ := store.GetSettings(h.db())
-	if from == "" {
+	if from == "" && settings != nil {
 		from = settings.HomeStop
+	}
+	if strings.TrimSpace(from) == "" {
+		writeError(w, 422, "Keine Heim-Haltestelle in den Einstellungen hinterlegt")
+		return
 	}
 	if date == "" {
 		date = a.Date
@@ -129,17 +134,28 @@ func (h *Handler) GetConnections(w http.ResponseWriter, r *http.Request) {
 
 	// Per-stop fanout: fetch connections for each stop, then merge.
 	merged := []transit.Connection{}
+	var lastErr error
+	failures := 0
 	for _, stop := range stops {
 		res, err := h.transit.GetConnections(from, stop, date, timeStr, fetchLimit, isArrival, coarse)
 		if err != nil {
+			audit.L().Warn("transit.stop.error", "from", from, "stop", stop, "date", date, "time", timeStr, "err", err.Error())
+			lastErr = err
+			failures++
 			continue
 		}
 		merged = append(merged, res.Connections...)
 	}
+	if failures == len(stops) {
+		upstreamError(w, lastErr, "ÖV-API nicht erreichbar")
+		return
+	}
+	fetched := len(merged)
 	if active {
 		merged = transit.FilterConnections(merged, allowed)
 	}
 	if len(merged) == 0 {
+		audit.L().Info("transit.no_connections", "from", from, "stops", stops, "date", date, "time", timeStr, "is_arrival", isArrival, "modes", allowed, "fetched_before_filter", fetched, "stop_failures", failures)
 		writeError(w, 502, "Keine Verbindungen gefunden")
 		return
 	}
